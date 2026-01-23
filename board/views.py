@@ -190,29 +190,34 @@ def task_board(request):
     if not room_code:
         return redirect('landing')
     
-    room, created = Room.objects.get_or_create(
-        code=room_code,
-        defaults={'name': f'Room {room_code}', 'room_type': 'task'}
-    )
-    
-    # Get all tasks grouped by due date
-    tasks = Task.objects.filter(room_code=room_code).order_by('-created_at')
-    
-    if not request.session.session_key:
-        request.session.create()
-    
-    RoomVisit.objects.update_or_create(
-        room_code=room_code,
-        session_key=request.session.session_key,
-        defaults={'last_visit': timezone.now()}
-    )
-    
-    context = {
-        'tasks': tasks,
-        'room_code': room_code,
-        'room_name': room.name,
-    }
-    return render(request, 'board/task_board.html', context)
+    try:
+        room, created = Room.objects.get_or_create(
+            code=room_code,
+            defaults={'name': f'Room {room_code}', 'room_type': 'task'}
+        )
+        
+        # Get all tasks grouped by due date
+        tasks = Task.objects.filter(room_code=room_code).order_by('-created_at')
+        
+        if not request.session.session_key:
+            request.session.create()
+        
+        RoomVisit.objects.update_or_create(
+            room_code=room_code,
+            session_key=request.session.session_key,
+            defaults={'last_visit': timezone.now()}
+        )
+        
+        context = {
+            'tasks': tasks,
+            'room_code': room_code,
+            'room_name': room.name,
+        }
+        return render(request, 'board/task_board.html', context)
+    except Exception as e:
+        # Return error message for debugging
+        from django.http import HttpResponse
+        return HttpResponse(f"Error: {str(e)}", status=500)
 
 
 def create_task(request):
