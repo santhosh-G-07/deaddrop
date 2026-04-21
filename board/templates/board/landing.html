@@ -164,7 +164,7 @@
             margin-top: 40px;
         }
 
-        /* Modal Styles */
+        /* ── Base Modal ── */
         .modal {
             display: none;
             position: fixed;
@@ -172,7 +172,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.55);
             align-items: center;
             justify-content: center;
             z-index: 1000;
@@ -189,8 +189,8 @@
             width: 90%;
             max-height: 80vh;
             overflow-y: auto;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
         }
 
         .modal-title {
@@ -200,20 +200,22 @@
             color: #1a1a2e;
         }
 
+        /* ── Room list ── */
         .room-list {
             margin: 20px 0;
         }
 
         .room-item {
-            padding: 15px;
+            padding: 14px 16px;
             border: 1px solid #ddd;
-            border-radius: 6px;
+            border-radius: 10px;
             margin-bottom: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            position: relative;
         }
 
         .room-item:hover {
@@ -221,25 +223,94 @@
             border-color: #0066cc;
         }
 
+        .room-info {
+            flex: 1;
+            min-width: 0;
+        }
+
         .room-info h4 {
-            font-size: 16px;
+            font-size: 15px;
             color: #1a1a2e;
-            margin-bottom: 5px;
         }
 
-        .unread-badge {
-            background: #dc3545;
-            color: white;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
+        /* ── Three-dot menu ── */
+        .room-menu-wrap {
+            position: relative;
+            margin-left: 10px;
         }
 
-        .unread-badge.zero {
-            background: #28a745;
+        .room-dots-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background 0.15s;
         }
 
+        .room-dots-btn:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .room-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 148px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+            z-index: 200;
+            overflow: hidden;
+        }
+
+        .room-dropdown.open {
+            display: block;
+        }
+
+        .room-dropdown button {
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 14px;
+            color: #1e293b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-dropdown button:hover {
+            background: #f8fafc;
+        }
+
+        .room-dropdown button.danger {
+            color: #dc2626;
+        }
+
+        .room-dropdown button.danger:hover {
+            background: #fef2f2;
+        }
+
+        .room-dropdown .divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 4px 0;
+        }
+
+        /* ── Buttons ── */
         .create-room-btn,
         .btn-primary {
             width: 100%;
@@ -247,11 +318,17 @@
             background: #0066cc;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
             margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .create-room-btn:hover,
+        .btn-primary:hover {
+            background: #0052a3;
         }
 
         .btn-secondary {
@@ -260,13 +337,19 @@
             background: #6c757d;
             color: white;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
             margin-top: 10px;
+            transition: background 0.2s;
         }
 
+        .btn-secondary:hover {
+            background: #565e64;
+        }
+
+        /* ── Form fields ── */
         .form-group {
             margin-bottom: 15px;
         }
@@ -280,16 +363,26 @@
         }
 
         input[type="text"],
-        input[type="password"] {
+        input[type="password"],
+        textarea,
+        select {
             width: 100%;
             padding: 12px;
             border: 2px solid #ddd;
-            border-radius: 4px;
+            border-radius: 8px;
             font-size: 15px;
             outline: none;
+            transition: border-color 0.2s;
         }
 
-        input:focus {
+        textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
             border-color: #0066cc;
         }
 
@@ -316,6 +409,87 @@
             text-align: center;
             padding: 40px 20px;
             color: #666;
+        }
+
+        .member-list {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .member-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .member-btn:hover {
+            border-color: #0066cc;
+            background: #eff6ff;
+        }
+
+        /* ── Confirm modal ── */
+        .confirm-modal-content {
+            max-width: 400px;
+        }
+
+        .confirm-modal-body {
+            font-size: 15px;
+            color: #374151;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .confirm-modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirm-modal-actions .btn-cancel {
+            flex: 1;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .confirm-modal-actions .btn-cancel:hover {
+            background: #f8f9fa;
+        }
+
+        .confirm-modal-actions .btn-confirm-delete {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .confirm-modal-actions .btn-confirm-delete:hover {
+            background: #b91c1c;
+        }
+
+        /* ── Change code modal ── */
+        .change-code-modal-content {
+            max-width: 400px;
         }
     </style>
 </head>
@@ -472,10 +646,8 @@
         <h3>1. Agriculture and Food Security</h3>
         <p>Geospatial technology revolutionizes agricultural practices through:</p>
         <ul>
-            <li><strong>Precision Agriculture:</strong> Variable rate application of inputs based on field variability
-            </li>
-            <li><strong>Crop Monitoring:</strong> NDVI (Normalized Difference Vegetation Index) for crop health
-                assessment</li>
+            <li><strong>Precision Agriculture:</strong> Variable rate application of inputs based on field variability</li>
+            <li><strong>Crop Monitoring:</strong> NDVI (Normalized Difference Vegetation Index) for crop health assessment</li>
             <li><strong>Yield Prediction:</strong> Integration of satellite data with weather and soil information</li>
             <li><strong>Irrigation Management:</strong> Soil moisture mapping and water stress detection</li>
             <li><strong>Pest and Disease Detection:</strong> Early warning systems using spectral signatures</li>
@@ -580,26 +752,22 @@
             </tr>
             <tr>
                 <td>By 2025</td>
-                <td>• Supportive policy framework<br>• Broadened data access<br>• Enhanced commercial value-added
-                    services</td>
+                <td>• Supportive policy framework<br>• Broadened data access<br>• Enhanced commercial value-added services</td>
             </tr>
             <tr>
                 <td>By 2030</td>
-                <td>• High-resolution topographical surveys<br>• Complete mapping of urban, rural, forest areas<br>•
-                    Indian National Digital Elevation Model (InDEM)</td>
+                <td>• High-resolution topographical surveys<br>• Complete mapping of urban, rural, forest areas<br>• Indian National Digital Elevation Model (InDEM)</td>
             </tr>
             <tr>
                 <td>By 2035</td>
-                <td>• Precise bathymetric data for inland waters<br>• National Digital Twin for major cities<br>•
-                    Advanced spatial analytics platform</td>
+                <td>• Precise bathymetric data for inland waters<br>• National Digital Twin for major cities<br>• Advanced spatial analytics platform</td>
             </tr>
         </table>
 
         <h2>Government Initiatives</h2>
 
         <h3>1. NAVIC (Navigation with Indian Constellation)</h3>
-        <p>India's independent regional navigation satellite system, also known as IRNSS (Indian Regional Navigation
-            Satellite System).</p>
+        <p>India's independent regional navigation satellite system, also known as IRNSS (Indian Regional Navigation Satellite System).</p>
 
         <p><strong>Constellation Details:</strong></p>
         <ul>
@@ -621,8 +789,7 @@
         </ul>
 
         <h3>2. BHUVAN Portal</h3>
-        <p>India's indigenous geospatial platform developed by ISRO, providing access to Indian Remote Sensing satellite
-            data and services.</p>
+        <p>India's indigenous geospatial platform developed by ISRO, providing access to Indian Remote Sensing satellite data and services.</p>
 
         <p><strong>Key Features:</strong></p>
         <ul>
@@ -635,8 +802,7 @@
         </ul>
 
         <h3>3. PM Gati Shakti National Master Plan</h3>
-        <p>Launched in October 2021, this initiative uses geospatial technology for integrated infrastructure planning.
-        </p>
+        <p>Launched in October 2021, this initiative uses geospatial technology for integrated infrastructure planning.</p>
 
         <p><strong>Features:</strong></p>
         <ul>
@@ -657,8 +823,7 @@
         </ul>
 
         <h3>5. Yuktdhara Platform</h3>
-        <p>Launched by Ministry of Rural Development for geospatial planning of MGNREGA and other rural development
-            programs.</p>
+        <p>Launched by Ministry of Rural Development for geospatial planning of MGNREGA and other rural development programs.</p>
 
         <h2>Challenges of Geospatial Technology</h2>
 
@@ -741,8 +906,7 @@
         <p>India actively participates in international geospatial initiatives:</p>
 
         <ul>
-            <li><strong>Committee on Earth Observation Satellites (CEOS):</strong> International coordination of earth
-                observation programs</li>
+            <li><strong>Committee on Earth Observation Satellites (CEOS):</strong> International coordination of earth observation programs</li>
             <li><strong>Group on Earth Observations (GEO):</strong> Promoting open data sharing</li>
             <li><strong>UN-GGIM:</strong> United Nations initiative on Global Geospatial Information Management</li>
             <li><strong>Bilateral Cooperation:</strong> Data exchange agreements with USA, France, Japan</li>
@@ -815,16 +979,11 @@
         <div class="info-box">
             <strong>GS Paper 3 - Science & Technology</strong>
             <ol>
-                <li>Discuss the significance of National Geospatial Policy 2022 in India's development trajectory. How
-                    can it contribute to achieving the vision of Viksit Bharat by 2047? (250 words)</li>
-                <li>How can geospatial technology aid in disaster management and climate change mitigation in India?
-                    Discuss with suitable examples. (150 words)</li>
-                <li>Examine the challenges faced by India's geospatial sector and suggest measures to overcome them.
-                    (250 words)</li>
-                <li>"Geospatial technology is the backbone of modern governance." Critically analyze this statement with
-                    reference to India's e-governance initiatives. (150 words)</li>
-                <li>Compare India's NAVIC system with GPS. What strategic advantages does an indigenous navigation
-                    system provide? (250 words)</li>
+                <li>Discuss the significance of National Geospatial Policy 2022 in India's development trajectory. How can it contribute to achieving the vision of Viksit Bharat by 2047? (250 words)</li>
+                <li>How can geospatial technology aid in disaster management and climate change mitigation in India? Discuss with suitable examples. (150 words)</li>
+                <li>Examine the challenges faced by India's geospatial sector and suggest measures to overcome them. (250 words)</li>
+                <li>"Geospatial technology is the backbone of modern governance." Critically analyze this statement with reference to India's e-governance initiatives. (150 words)</li>
+                <li>Compare India's NAVIC system with GPS. What strategic advantages does an indigenous navigation system provide? (250 words)</li>
             </ol>
         </div>
 
@@ -854,13 +1013,13 @@
 
     <div class="footer">
         <p>© 2026 UPSC Study Portal | All Rights Reserved | For Educational Purposes</p>
-        <p>Disclaimer: This content is prepared for UPSC aspirants and should be cross-verified with official sources
-        </p>
+        <p>Disclaimer: This content is prepared for UPSC aspirants and should be cross-verified with official sources</p>
     </div>
 
-    <!-- Room List Modal -->
+    <!-- ══════════════════ ROOM LIST MODAL ══════════════════ -->
     <div class="modal" id="roomListModal">
         <div class="modal-content">
+            <!-- Room list view -->
             <div id="roomListView">
                 <div class="modal-title">Study Material Rooms</div>
                 <div class="room-list" id="roomList">
@@ -869,6 +1028,7 @@
                 <button class="create-room-btn" onclick="showCreateRoom()">+ Create New Study Room</button>
             </div>
 
+            <!-- Create room view -->
             <div id="createRoomView" style="display: none;">
                 <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
                 <div class="modal-title">Create New Study Room</div>
@@ -876,8 +1036,7 @@
                     {% csrf_token %}
                     <div class="form-group">
                         <label>Room Code (min 4 characters)</label>
-                        <input type="password" id="newRoomCode" placeholder="e.g., gf2026" minlength="4" required
-                            autofocus>
+                        <input type="password" id="newRoomCode" placeholder="e.g., gf2026" minlength="4" required autofocus>
                     </div>
                     <div class="form-group">
                         <label>Room Name</label>
@@ -894,12 +1053,17 @@
                         <label>Master Code (Required for new rooms)</label>
                         <input type="password" id="masterCode" placeholder="Enter master code" required>
                     </div>
+                    <div class="form-group">
+                        <label>People In This Room</label>
+                        <textarea id="roomMembers" placeholder="Enter names separated by commas or new lines. Example: sen, sat"></textarea>
+                    </div>
                     <div class="error-msg" id="createError"></div>
                     <button type="submit" class="btn-primary">Create Room</button>
                     <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
                 </form>
             </div>
 
+            <!-- Enter room view -->
             <div id="enterRoomView" style="display: none;">
                 <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
                 <div class="modal-title" id="enterRoomTitle">Enter Room</div>
@@ -915,55 +1079,384 @@
                     <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
                 </form>
             </div>
+
+            <!-- Choose member view -->
+            <div id="chooseMemberView" style="display: none;">
+                <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
+                <div class="modal-title" id="chooseMemberTitle">Who Are You?</div>
+                <div class="member-list" id="memberList"></div>
+                <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
+            </div>
+
+            <!-- Setup members view -->
+            <div id="setupMembersView" style="display: none;">
+                <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
+                <div class="modal-title" id="setupMembersTitle">Add Room Members</div>
+                <form id="setupMembersForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="setupMembersRoomCode">
+                    <div class="form-group">
+                        <label>People In This Room</label>
+                        <textarea id="setupRoomMembers" placeholder="Enter names separated by commas or new lines. Example: sen, sat"></textarea>
+                    </div>
+                    <div class="error-msg" id="setupMembersError"></div>
+                    <button type="submit" class="btn-primary">Save People</button>
+                    <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════ DELETE CONFIRM MODAL ══════════════════ -->
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content confirm-modal-content">
+            <div class="modal-title">Delete Room</div>
+            <div class="confirm-modal-body" id="deleteConfirmBody">
+                Are you sure you want to delete this room and all its data?
+            </div>
+            <div class="confirm-modal-actions">
+                <button class="btn-cancel" id="deleteCancelBtn">Cancel</button>
+                <button class="btn-confirm-delete" id="deleteConfirmBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════ CHANGE CODE MODAL ══════════════════ -->
+    <div class="modal" id="changeCodeModal">
+        <div class="modal-content change-code-modal-content">
+            <div class="modal-title">Change Room Code</div>
+            <form id="changeCodeForm">
+                <div class="form-group">
+                    <label>New Room Code (min 4 characters)</label>
+                    <input type="text" id="newCodeInput" placeholder="Enter new code" minlength="4" autocomplete="off">
+                </div>
+                <div class="error-msg" id="changeCodeError"></div>
+                <button type="submit" class="btn-primary">Save New Code</button>
+                <button type="button" class="btn-secondary" id="changeCodeCancelBtn">Cancel</button>
+            </form>
         </div>
     </div>
 
     <script>
         const accessBtn = document.getElementById('accessBtn');
         const roomListModal = document.getElementById('roomListModal');
-        let notificationPermission = false;
+        const roomListView = document.getElementById('roomListView');
+        const createRoomView = document.getElementById('createRoomView');
+        const enterRoomView = document.getElementById('enterRoomView');
+        const chooseMemberView = document.getElementById('chooseMemberView');
+        const setupMembersView = document.getElementById('setupMembersView');
+        const memberList = document.getElementById('memberList');
+        const chooseMemberTitle = document.getElementById('chooseMemberTitle');
+        const setupMembersTitle = document.getElementById('setupMembersTitle');
+        const setupMembersRoomCode = document.getElementById('setupMembersRoomCode');
+        const setupRoomMembers = document.getElementById('setupRoomMembers');
+        const setupMembersError = document.getElementById('setupMembersError');
 
+        // Delete modal elements
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        const deleteConfirmBody = document.getElementById('deleteConfirmBody');
+        const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+        const deleteConfirmBtn = document.getElementById('deleteConfirmBtn');
+
+        // Change code modal elements
+        const changeCodeModal = document.getElementById('changeCodeModal');
+        const changeCodeForm = document.getElementById('changeCodeForm');
+        const newCodeInput = document.getElementById('newCodeInput');
+        const changeCodeError = document.getElementById('changeCodeError');
+        const changeCodeCancelBtn = document.getElementById('changeCodeCancelBtn');
+
+        let notificationPermission = false;
+        let currentRoomEntry = null;
+        let activeDropdownCode = null;  // tracks which room's dropdown is open
+        let pendingDeleteCode = null;
+        let pendingDeleteName = null;
+        let pendingChangeCode = null;
+
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value;
+            return div.innerHTML;
+        }
+
+        function showFormError(element, message) {
+            element.textContent = message;
+            element.classList.add('show');
+        }
+
+        async function parseJsonResponse(response, fallbackMessage) {
+            const rawText = await response.text();
+            if (!rawText) return { success: false, error: fallbackMessage };
+            try {
+                const data = JSON.parse(rawText);
+                if (!response.ok && !data.error) data.error = fallbackMessage;
+                return data;
+            } catch {
+                return { success: false, error: fallbackMessage };
+            }
+        }
+
+        function hideAllViews() {
+            roomListView.style.display = 'none';
+            createRoomView.style.display = 'none';
+            enterRoomView.style.display = 'none';
+            chooseMemberView.style.display = 'none';
+            setupMembersView.style.display = 'none';
+        }
+
+        function redirectToChat(roomCode, memberName) {
+            window.location.href = `/board/?member=${encodeURIComponent(memberName)}`;
+        }
+
+        function showChooseMember(entry) {
+            currentRoomEntry = entry;
+            hideAllViews();
+            chooseMemberView.style.display = 'block';
+            chooseMemberTitle.textContent = `Who are you in ${entry.room_name || entry.code}?`;
+            memberList.innerHTML = entry.members.map(member =>
+                `<button type="button" class="member-btn" data-member-name="${escapeHtml(member)}">${escapeHtml(member)}</button>`
+            ).join('');
+        }
+
+        function showSetupMembers(entry) {
+            currentRoomEntry = entry;
+            hideAllViews();
+            setupMembersView.style.display = 'block';
+            setupMembersRoomCode.value = entry.code;
+            setupMembersTitle.textContent = `Add people for ${entry.room_name || entry.code}`;
+            setupRoomMembers.value = '';
+            setupMembersError.classList.remove('show');
+            setTimeout(() => setupRoomMembers.focus(), 100);
+        }
+
+        function handleChatEntry(entry) {
+            if (entry.room_type === 'task') {
+                window.location.href = '/task-board/';
+                return;
+            }
+            if (entry.needs_members_setup || !entry.members || entry.members.length === 0) {
+                showSetupMembers(entry);
+                return;
+            }
+            showChooseMember(entry);
+        }
+
+        /* ── Three-dot dropdown helpers ── */
+        function closeAllDropdowns() {
+            document.querySelectorAll('.room-dropdown.open').forEach(d => d.classList.remove('open'));
+            activeDropdownCode = null;
+        }
+
+        function toggleDropdown(code, btn) {
+            const dropdown = btn.nextElementSibling;
+            const isOpen = dropdown.classList.contains('open');
+            closeAllDropdowns();
+            if (!isOpen) {
+                dropdown.classList.add('open');
+                activeDropdownCode = code;
+            }
+        }
+
+        /* ── Render room list ── */
+        function renderRoomList(roomList, rooms) {
+            roomList.innerHTML = rooms.map(room => {
+                const icon = room.room_type === 'task' ? 'Task' : 'Chat';
+                return `
+                    <div class="room-item" data-room-code="${escapeHtml(room.code)}" data-room-name="${escapeHtml(room.name)}">
+                        <div class="room-info" style="cursor:pointer;" data-open-room="${escapeHtml(room.code)}">
+                            <h4>${escapeHtml(icon)} ${escapeHtml(room.name)}</h4>
+                        </div>
+                        <div class="room-menu-wrap">
+                            <button type="button" class="room-dots-btn" title="Options" data-dots-code="${escapeHtml(room.code)}">⋯</button>
+                            <div class="room-dropdown">
+                                <button type="button" data-room-action="code" data-room-code="${escapeHtml(room.code)}">
+                                    🔑 Change Code
+                                </button>
+                                <div class="divider"></div>
+                                <button type="button" class="danger" data-room-action="delete" data-room-code="${escapeHtml(room.code)}" data-room-name="${escapeHtml(room.name)}">
+                                    🗑 Delete Room
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ── Delete modal ── */
+        function openDeleteModal(code, name) {
+            pendingDeleteCode = code;
+            pendingDeleteName = name;
+            deleteConfirmBody.textContent = `Delete "${name}" and all chat/task data inside it? This cannot be undone.`;
+            deleteConfirmModal.classList.add('active');
+        }
+
+        deleteCancelBtn.addEventListener('click', () => {
+            deleteConfirmModal.classList.remove('active');
+            pendingDeleteCode = null;
+            pendingDeleteName = null;
+        });
+
+        deleteConfirmModal.addEventListener('click', e => {
+            if (e.target === deleteConfirmModal) {
+                deleteConfirmModal.classList.remove('active');
+                pendingDeleteCode = null;
+                pendingDeleteName = null;
+            }
+        });
+
+        deleteConfirmBtn.addEventListener('click', async () => {
+            if (!pendingDeleteCode) return;
+            const code = pendingDeleteCode;
+            deleteConfirmModal.classList.remove('active');
+            pendingDeleteCode = null;
+            pendingDeleteName = null;
+            await doDeleteRoom(code);
+        });
+
+        async function doDeleteRoom(roomCode) {
+            const formData = new FormData();
+            formData.append('room_code', roomCode);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            const response = await fetch('/delete-room/', { method: 'POST', body: formData });
+            const data = await parseJsonResponse(response, 'Unable to delete that room right now.');
+
+            if (!data.success) {
+                alert(data.error || 'Unable to delete that room right now.');
+                return;
+            }
+            await loadRoomList();
+        }
+
+        /* ── Change code modal ── */
+        function openChangeCodeModal(oldCode) {
+            pendingChangeCode = oldCode;
+            newCodeInput.value = '';
+            changeCodeError.classList.remove('show');
+            changeCodeModal.classList.add('active');
+            setTimeout(() => newCodeInput.focus(), 100);
+        }
+
+        changeCodeCancelBtn.addEventListener('click', () => {
+            changeCodeModal.classList.remove('active');
+            pendingChangeCode = null;
+        });
+
+        changeCodeModal.addEventListener('click', e => {
+            if (e.target === changeCodeModal) {
+                changeCodeModal.classList.remove('active');
+                pendingChangeCode = null;
+            }
+        });
+
+        changeCodeForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!pendingChangeCode) return;
+
+            const newCode = newCodeInput.value.trim();
+            changeCodeError.classList.remove('show');
+
+            if (newCode.length < 4) {
+                showFormError(changeCodeError, 'New code must be at least 4 characters');
+                return;
+            }
+
+            if (newCode === pendingChangeCode) {
+                changeCodeModal.classList.remove('active');
+                pendingChangeCode = null;
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('old_code', pendingChangeCode);
+            formData.append('new_code', newCode);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            const response = await fetch('/update-room-code/', { method: 'POST', body: formData });
+            const data = await parseJsonResponse(response, 'Unable to change room code right now.');
+
+            if (!data.success) {
+                showFormError(changeCodeError, data.error || 'Unable to change room code right now.');
+                return;
+            }
+
+            changeCodeModal.classList.remove('active');
+            pendingChangeCode = null;
+            await loadRoomList();
+        });
+
+        /* ── Notifications ── */
         if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().then(permission => {
-                notificationPermission = permission === 'granted';
-            });
+            Notification.requestPermission().then(p => { notificationPermission = p === 'granted'; });
         } else if ('Notification' in window && Notification.permission === 'granted') {
             notificationPermission = true;
         }
 
-        accessBtn.addEventListener('click', (e) => {
+        /* ── getCsrf helper ── */
+        function getCsrf() {
+            const el = document.querySelector('[name=csrfmiddlewaretoken]');
+            return el ? el.value : '';
+        }
+
+        /* ── Access button ── */
+        accessBtn.addEventListener('click', e => {
             e.preventDefault();
             loadRoomList();
             roomListModal.classList.add('active');
         });
 
-        roomListModal.addEventListener('click', (e) => {
-            if (e.target === roomListModal) {
-                roomListModal.classList.remove('active');
+        roomListModal.addEventListener('click', e => {
+            if (e.target === roomListModal) roomListModal.classList.remove('active');
+        });
+
+        /* ── Room list click delegation ── */
+        document.getElementById('roomList').addEventListener('click', e => {
+            // Three-dot button
+            const dotsBtn = e.target.closest('[data-dots-code]');
+            if (dotsBtn) {
+                e.stopPropagation();
+                toggleDropdown(dotsBtn.dataset.dotsCode, dotsBtn);
+                return;
+            }
+
+            // Dropdown action buttons
+            const actionBtn = e.target.closest('[data-room-action]');
+            if (actionBtn) {
+                e.stopPropagation();
+                closeAllDropdowns();
+                const action = actionBtn.dataset.roomAction;
+                const code = actionBtn.dataset.roomCode;
+                const name = actionBtn.dataset.roomName || code;
+                if (action === 'code') { openChangeCodeModal(code); return; }
+                if (action === 'delete') { openDeleteModal(code, name); return; }
+                return;
+            }
+
+            // Open room (click on room info area)
+            const openTarget = e.target.closest('[data-open-room]');
+            if (openTarget) {
+                const roomItem = openTarget.closest('.room-item');
+                selectRoom(roomItem.dataset.roomCode, roomItem.dataset.roomName);
+                return;
             }
         });
 
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.room-menu-wrap')) closeAllDropdowns();
+        });
+
+        /* ── Load rooms ── */
         async function loadRoomList() {
             try {
                 const response = await fetch('/rooms/');
-                const data = await response.json();
-                const roomList = document.getElementById('roomList');
+                const data = await parseJsonResponse(response, 'Unable to load rooms right now.');
+                const roomListEl = document.getElementById('roomList');
 
-                if (data.rooms.length === 0) {
-                    roomList.innerHTML = '<div class="empty-state">No study rooms yet. Create one to get started!</div>';
+                if (!data.rooms || data.rooms.length === 0) {
+                    roomListEl.innerHTML = '<div class="empty-state">No study rooms yet. Create one to get started!</div>';
                 } else {
-                    roomList.innerHTML = data.rooms.map(room => {
-                        const icon = room.room_type === 'task' ? '📋' : '💬';
-                        return `
-                        <div class="room-item" onclick="selectRoom('${room.code}', '${room.name}')">
-                            <div class="room-info">
-                                <h4>${icon} ${room.name}</h4>
-                            </div>
-                            <span class="unread-badge ${room.unread_count === 0 ? 'zero' : ''}">
-                                ${room.unread_count === 0 ? '✓' : room.unread_count + ' new'}
-                            </span>
-                        </div>
-                    `}).join('');
+                    renderRoomList(roomListEl, data.rooms);
                 }
                 showRoomList();
             } catch (error) {
@@ -972,108 +1465,124 @@
         }
 
         function showRoomList() {
-            document.getElementById('roomListView').style.display = 'block';
-            document.getElementById('createRoomView').style.display = 'none';
-            document.getElementById('enterRoomView').style.display = 'none';
+            hideAllViews();
+            roomListView.style.display = 'block';
         }
 
         function showCreateRoom() {
-            document.getElementById('roomListView').style.display = 'none';
-            document.getElementById('createRoomView').style.display = 'block';
-            document.getElementById('enterRoomView').style.display = 'none';
-            // Auto-focus on room code input
-            setTimeout(() => {
-                document.getElementById('newRoomCode').focus();
-            }, 100);
+            hideAllViews();
+            createRoomView.style.display = 'block';
+            setTimeout(() => document.getElementById('newRoomCode').focus(), 100);
         }
 
         function selectRoom(code, name) {
             document.getElementById('selectedRoomCode').value = code;
             document.getElementById('enterRoomTitle').textContent = `Enter: ${name}`;
-            document.getElementById('roomListView').style.display = 'none';
-            document.getElementById('createRoomView').style.display = 'none';
-            document.getElementById('enterRoomView').style.display = 'block';
-            // Auto-focus on password input
-            setTimeout(() => {
-                document.getElementById('roomCodeInput').focus();
-            }, 100);
+            hideAllViews();
+            enterRoomView.style.display = 'block';
+            setTimeout(() => document.getElementById('roomCodeInput').focus(), 100);
         }
 
-        document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
+        /* ── Create room form ── */
+        document.getElementById('createRoomForm').addEventListener('submit', async e => {
             e.preventDefault();
             const code = document.getElementById('newRoomCode').value.trim();
             const name = document.getElementById('newRoomName').value.trim();
             const roomType = document.getElementById('roomType').value;
             const master = document.getElementById('masterCode').value.trim();
+            const roomMembers = document.getElementById('roomMembers').value.trim();
             const errorDiv = document.getElementById('createError');
+            errorDiv.classList.remove('show');
 
             const formData = new FormData();
             formData.append('code', code);
             formData.append('room_name', name);
             formData.append('room_type', roomType);
+            formData.append('room_members', roomMembers);
             formData.append('master', master);
-            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            formData.append('csrfmiddlewaretoken', getCsrf());
 
             try {
                 const response = await fetch('/validate/', { method: 'POST', body: formData });
-                const data = await response.json();
+                const data = await parseJsonResponse(response, 'Unable to create room right now. If you just updated the app, run migrate once and try again.');
 
                 if (data.success) {
-                    // Redirect based on room type
-                    if (data.room_type === 'task') {
-                        window.location.href = '/task-board/';
-                    } else {
-                        window.location.href = '/board/';
-                    }
+                    handleChatEntry({ code, room_name: data.room_name || name, room_type: data.room_type, members: data.members || [], needs_members_setup: data.needs_members_setup });
                 } else {
-                    errorDiv.textContent = data.error || 'Invalid master code or room already exists';
-                    errorDiv.classList.add('show');
+                    showFormError(errorDiv, data.error || 'Invalid room setup');
                     setTimeout(() => errorDiv.classList.remove('show'), 3000);
                 }
-            } catch (error) {
-                errorDiv.textContent = 'Error creating room';
-                errorDiv.classList.add('show');
+            } catch {
+                showFormError(errorDiv, 'Error creating room. If you just updated the app, run migrate once and try again.');
             }
         });
 
-        document.getElementById('enterRoomForm').addEventListener('submit', async (e) => {
+        /* ── Enter room form ── */
+        document.getElementById('enterRoomForm').addEventListener('submit', async e => {
             e.preventDefault();
             const code = document.getElementById('roomCodeInput').value.trim();
             const expectedCode = document.getElementById('selectedRoomCode').value;
             const errorDiv = document.getElementById('enterError');
+            errorDiv.classList.remove('show');
 
             if (code !== expectedCode) {
-                errorDiv.textContent = 'Incorrect room code';
-                errorDiv.classList.add('show');
+                showFormError(errorDiv, 'Incorrect room code');
                 setTimeout(() => errorDiv.classList.remove('show'), 3000);
                 return;
             }
 
             const formData = new FormData();
             formData.append('code', code);
-            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            formData.append('csrfmiddlewaretoken', getCsrf());
 
             try {
                 const response = await fetch('/validate/', { method: 'POST', body: formData });
-                const data = await response.json();
+                const data = await parseJsonResponse(response, 'Unable to access this room right now. If you just updated the app, run migrate once and try again.');
 
                 if (data.success) {
-                    // Redirect based on room type
-                    if (data.room_type === 'task') {
-                        window.location.href = '/task-board/';
-                    } else {
-                        window.location.href = '/board/';
-                    }
+                    handleChatEntry({ code, room_name: data.room_name || document.getElementById('enterRoomTitle').textContent.replace('Enter: ', ''), room_type: data.room_type, members: data.members || [], needs_members_setup: data.needs_members_setup });
                 } else {
-                    errorDiv.textContent = 'Access denied';
-                    errorDiv.classList.add('show');
+                    showFormError(errorDiv, data.error || 'Access denied');
                 }
-            } catch (error) {
-                errorDiv.textContent = 'Error accessing room';
-                errorDiv.classList.add('show');
+            } catch {
+                showFormError(errorDiv, 'Error accessing room. If you just updated the app, run migrate once and try again.');
             }
         });
 
+        /* ── Member pick ── */
+        memberList.addEventListener('click', e => {
+            const button = e.target.closest('[data-member-name]');
+            if (!button || !currentRoomEntry) return;
+            redirectToChat(currentRoomEntry.code, button.dataset.memberName);
+        });
+
+        /* ── Setup members form ── */
+        document.getElementById('setupMembersForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const roomCode = setupMembersRoomCode.value;
+            const roomMembers = setupRoomMembers.value.trim();
+            setupMembersError.classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('room_code', roomCode);
+            formData.append('room_members', roomMembers);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            try {
+                const response = await fetch('/update-room-members/', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response, 'Unable to save people right now. If you just updated the app, run migrate once and try again.');
+
+                if (data.success) {
+                    showChooseMember({ code: roomCode, room_name: data.room_name || roomCode, room_type: 'chat', members: data.members || [] });
+                } else {
+                    showFormError(setupMembersError, data.error || 'Error saving people');
+                }
+            } catch {
+                showFormError(setupMembersError, 'Error saving people. If you just updated the app, run migrate once and try again.');
+            }
+        });
+
+        /* ── Notification polling ── */
         if (notificationPermission) {
             setInterval(async () => {
                 try {
@@ -1086,9 +1595,7 @@
                             requireInteraction: false
                         });
                     }
-                } catch (error) {
-                    console.error('Error checking messages:', error);
-                }
+                } catch { /* ignore */ }
             }, 60000);
         }
     </script>

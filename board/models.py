@@ -11,6 +11,7 @@ class Room(models.Model):
     code = models.CharField(max_length=50, unique=True, db_index=True)
     name = models.CharField(max_length=100, default="Unnamed Room")
     room_type = models.CharField(max_length=10, choices=ROOM_TYPES, default='chat')
+    members = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -29,8 +30,18 @@ class Room(models.Model):
 class Message(models.Model):
     """Chat messages - auto-delete after 24 hours"""
     room_code = models.CharField(max_length=50, db_index=True)
+    sender_session_key = models.CharField(max_length=100, blank=True, db_index=True)
+    sender_name = models.CharField(max_length=100, blank=True, db_index=True)
     text = models.TextField()
+    reply_to = models.ForeignKey(
+        'self',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='replies'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, blank=True)
     
     class Meta:
         ordering = ['created_at']
