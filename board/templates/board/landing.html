@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geospatial Technology - UPSC Notes</title>
+    <meta name="description" content="Comprehensive notes on Geospatial Technology for UPSC preparation">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        .header {
+            background: #1a1a2e;
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .breadcrumb {
+            background: white;
+            padding: 12px 20px;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .breadcrumb a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto 40px;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 15px;
+        }
+
+        .article-meta {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .article-intro {
+            background: #f0f7ff;
+            padding: 20px;
+            border-left: 4px solid #0066cc;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #1a1a2e;
+            margin: 35px 0 15px;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 19px;
+            color: #2c3e50;
+            margin: 25px 0 12px;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .highlight-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .ref-link {
+            color: #0066cc;
+            text-decoration: none;
+            cursor: pointer;
+            border-bottom: 1px dotted #0066cc;
+        }
+
+        .ref-link:hover {
+            color: #004499;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #1a1a2e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .footer {
+            background: #1a1a2e;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            font-size: 13px;
+            margin-top: 40px;
+        }
+
+        /* ── Base Modal ── */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+        }
+
+        /* ── Room list ── */
+        .room-list {
+            margin: 20px 0;
+        }
+
+        .room-item {
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            position: relative;
+        }
+
+        .room-item:hover {
+            background: #f8f9fa;
+            border-color: #0066cc;
+        }
+
+        .room-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .room-info h4 {
+            font-size: 15px;
+            color: #1a1a2e;
+        }
+
+        /* ── Three-dot menu ── */
+        .room-menu-wrap {
+            position: relative;
+            margin-left: 10px;
+        }
+
+        .room-dots-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background 0.15s;
+        }
+
+        .room-dots-btn:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .room-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 148px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+            z-index: 200;
+            overflow: hidden;
+        }
+
+        .room-dropdown.open {
+            display: block;
+        }
+
+        .room-dropdown button {
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 14px;
+            color: #1e293b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-dropdown button:hover {
+            background: #f8fafc;
+        }
+
+        .room-dropdown button.danger {
+            color: #dc2626;
+        }
+
+        .room-dropdown button.danger:hover {
+            background: #fef2f2;
+        }
+
+        .room-dropdown .divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 4px 0;
+        }
+
+        /* ── Buttons ── */
+        .create-room-btn,
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .create-room-btn:hover,
+        .btn-primary:hover {
+            background: #0052a3;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #565e64;
+        }
+
+        /* ── Form fields ── */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #0066cc;
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .back-btn {
+            color: #0066cc;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .member-list {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .member-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .member-btn:hover {
+            border-color: #0066cc;
+            background: #eff6ff;
+        }
+
+        /* ── Confirm modal ── */
+        .confirm-modal-content {
+            max-width: 400px;
+        }
+
+        .confirm-modal-body {
+            font-size: 15px;
+            color: #374151;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .confirm-modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirm-modal-actions .btn-cancel {
+            flex: 1;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .confirm-modal-actions .btn-cancel:hover {
+            background: #f8f9fa;
+        }
+
+        .confirm-modal-actions .btn-confirm-delete {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .confirm-modal-actions .btn-confirm-delete:hover {
+            background: #b91c1c;
+        }
+
+        /* ── Change code modal ── */
+        .change-code-modal-content {
+            max-width: 400px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>📚 UPSC Study Portal - Science & Technology</h1>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="#">Home</a> > <a href="#">UPSC Exam</a> > <a href="#">Science and Technology Notes</a> > Geospatial
+        Technology
+    </div>
+
+    <div class="container">
+        <h1 class="article-title">Geospatial Technology</h1>
+
+        <div class="article-meta">
+            By UPSC Editorial Team | Last Updated: January 10, 2026 | Reading Time: 25 min
+        </div>
+
+        <div class="article-intro">
+            <strong>Overview:</strong> Geospatial technology collects, processes, and illustrates Earth's spatial data.
+            This comprehensive guide covers types, applications, government initiatives, challenges, and future
+            prospects of Geospatial Technology in India - essential for UPSC Mains GS Paper 3.
+        </div>
+
+        <h2>Table of Contents</h2>
+        <ul>
+            <li>Understanding Geospatial Technology</li>
+            <li>Types of Geospatial Technology</li>
+            <li>Components of Geospatial Systems</li>
+            <li>Applications in India</li>
+            <li>National Geospatial Policy 2022</li>
+            <li>Government Initiatives</li>
+            <li>Challenges and Solutions</li>
+            <li>International Cooperation</li>
+            <li>Future Prospects</li>
+        </ul>
+
+        <h2>Understanding Geospatial Technology</h2>
+        <p>Geospatial Technology refers to the comprehensive set of equipment, software, and methodologies used to
+            acquire, process, analyze, and visualize data that has a geographic or spatial component. This technology
+            enables us to understand, measure, and manage the physical world by associating data with specific locations
+            on Earth's surface.</p>
+
+        <p>The technology encompasses various tools and techniques including Geographic Information Systems (GIS),
+            Remote Sensing (RS), Global Positioning Systems (GPS), and spatial analysis tools. These technologies work
+            together to provide insights into spatial patterns, relationships, and trends that would otherwise remain
+            hidden in traditional data formats.</p>
+
+        <p>In the Indian context, geospatial technology has become increasingly important for planning and development
+            across multiple sectors. The technology enables evidence-based decision-making for urban planning,
+            agricultural management, disaster response, and resource allocation.</p>
+
+        <h2>Types of Geospatial Technology</h2>
+
+        <h3>1. Remote Sensing</h3>
+        <p>Remote Sensing is the science and art of obtaining information about objects or areas from a distance,
+            typically from aircraft or satellites. This technology observes distant objects by analyzing data captured
+            from space or airborne instruments without physical contact.</p>
+
+        <p><strong>Key Features:</strong></p>
+        <ul>
+            <li>Captures electromagnetic radiation reflected or emitted from Earth's surface</li>
+            <li>Provides synoptic view of large areas simultaneously</li>
+            <li>Enables repetitive coverage for temporal analysis</li>
+            <li>Operates across multiple spectral bands (visible, infrared, microwave)</li>
+        </ul>
+
+        <p><strong>Types of Remote Sensing:</strong></p>
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Applications</th>
+            </tr>
+            <tr>
+                <td>Passive Remote Sensing</td>
+                <td>Uses natural energy (sunlight) reflected by objects</td>
+                <td>Land use mapping, vegetation analysis, weather monitoring</td>
+            </tr>
+            <tr>
+                <td>Active Remote Sensing</td>
+                <td>Uses artificial energy source (RADAR, LiDAR)</td>
+                <td>All-weather imaging, 3D terrain modeling, forest structure</td>
+            </tr>
+            <tr>
+                <td>Optical Remote Sensing</td>
+                <td>Captures visible and near-infrared wavelengths</td>
+                <td>Agricultural monitoring, urban planning, water quality</td>
+            </tr>
+            <tr>
+                <td>Microwave Remote Sensing</td>
+                <td>Uses radio waves for imaging</td>
+                <td>Cloud penetration, soil moisture, flood mapping</td>
+            </tr>
+        </table>
+
+        <h3>2. Geographic Information Systems (GIS)</h3>
+        <p>GIS is a computer-based system designed to capture, store, manipulate, analyze, manage, and present all types
+            of geographical data. It integrates hardware, software, and data to capture, manage, analyze, and display
+            geographically referenced information.</p>
+
+        <p><strong>Components of GIS:</strong></p>
+        <ul>
+            <li><strong>Hardware:</strong> Computers, servers, mobile devices, GPS receivers</li>
+            <li><strong>Software:</strong> GIS applications, database management systems, web services</li>
+            <li><strong>Data:</strong> Spatial data (vector, raster) and attribute data</li>
+            <li><strong>People:</strong> GIS professionals, analysts, users</li>
+            <li><strong>Methods:</strong> Analysis techniques, workflows, standards</li>
+        </ul>
+
+        <h3>3. Global Positioning System (GPS)</h3>
+        <p>GPS is a satellite-based navigation system that provides precise location, velocity, and timing information
+            anywhere on Earth. It operates on the principle of trilateration, requiring signals from at least four
+            satellites for accurate 3D positioning.</p>
+
+        <p><strong>How GPS Works:</strong></p>
+        <ol>
+            <li>GPS satellites continuously transmit signals containing time and position data</li>
+            <li>GPS receiver measures signal travel time from multiple satellites</li>
+            <li>Receiver calculates distance to each satellite using speed of light</li>
+            <li>Position is determined by intersection of spheres from multiple satellites</li>
+            <li>Minimum three satellites needed for 2D position, four for 3D with altitude</li>
+        </ol>
+
+        <h2>Components of Geospatial Systems</h2>
+
+        <h3>Data Acquisition</h3>
+        <p>Geospatial data can be acquired through various methods:</p>
+        <ul>
+            <li><strong>Satellite Imagery:</strong> Landsat, Sentinel, MODIS, Planet Labs satellites</li>
+            <li><strong>Aerial Photography:</strong> Aircraft-mounted cameras and sensors</li>
+            <li><strong>UAV/Drones:</strong> High-resolution localized data collection</li>
+            <li><strong>Ground Surveys:</strong> GPS-enabled field data collection</li>
+            <li><strong>Crowdsourcing:</strong> Citizen-contributed spatial data</li>
+            <li><strong>LiDAR:</strong> Light Detection and Ranging for 3D point clouds</li>
+        </ul>
+
+        <h3>Data Processing</h3>
+        <p>Raw geospatial data requires significant processing:</p>
+        <ul>
+            <li>Geometric correction and orthorectification</li>
+            <li>Radiometric calibration and atmospheric correction</li>
+            <li>Image enhancement and filtering</li>
+            <li>Feature extraction and classification</li>
+            <li>Data fusion and integration</li>
+            <li>Quality assessment and validation</li>
+        </ul>
+
+        <h2>Applications of Geospatial Technology</h2>
+
+        <h3>1. Agriculture and Food Security</h3>
+        <p>Geospatial technology revolutionizes agricultural practices through:</p>
+        <ul>
+            <li><strong>Precision Agriculture:</strong> Variable rate application of inputs based on field variability</li>
+            <li><strong>Crop Monitoring:</strong> NDVI (Normalized Difference Vegetation Index) for crop health assessment</li>
+            <li><strong>Yield Prediction:</strong> Integration of satellite data with weather and soil information</li>
+            <li><strong>Irrigation Management:</strong> Soil moisture mapping and water stress detection</li>
+            <li><strong>Pest and Disease Detection:</strong> Early warning systems using spectral signatures</li>
+            <li><strong>Farm Advisory:</strong> Location-specific recommendations for farmers</li>
+        </ul>
+
+        <h3>2. Urban Planning and Smart Cities</h3>
+        <p>Cities leverage geospatial technology for sustainable development:</p>
+        <ul>
+            <li>Land use and zoning analysis</li>
+            <li>Infrastructure planning (roads, utilities, public transport)</li>
+            <li>3D city modeling and visualization</li>
+            <li>Traffic flow analysis and optimization</li>
+            <li>Urban growth monitoring and prediction</li>
+            <li>Smart parking and waste management systems</li>
+            <li>Public amenity location optimization</li>
+        </ul>
+
+        <h3>3. Disaster Management</h3>
+        <p>Critical role in all phases of disaster management:</p>
+
+        <div class="info-box">
+            <strong>Disaster Management Cycle:</strong><br>
+            <strong>Prevention:</strong> Hazard mapping, vulnerability assessment<br>
+            <strong>Preparedness:</strong> Emergency response planning, evacuation route planning<br>
+            <strong>Response:</strong> Damage assessment, rescue coordination, resource allocation<br>
+            <strong>Recovery:</strong> Reconstruction planning, impact assessment, monitoring
+        </div>
+
+        <h3>4. Environmental Monitoring</h3>
+        <ul>
+            <li>Forest cover mapping and deforestation tracking</li>
+            <li>Wildlife habitat monitoring and corridor identification</li>
+            <li>Air and water quality monitoring</li>
+            <li>Climate change impact assessment</li>
+            <li>Glacier monitoring and retreat analysis</li>
+            <li>Coastal zone management and erosion monitoring</li>
+            <li>Wetland mapping and conservation</li>
+        </ul>
+
+        <h3>5. Water Resources Management</h3>
+        <ul>
+            <li>Watershed delineation and characterization</li>
+            <li>Groundwater potential mapping</li>
+            <li>Reservoir capacity monitoring</li>
+            <li>Irrigation canal network planning</li>
+            <li>Flood inundation modeling</li>
+            <li>Water quality assessment</li>
+        </ul>
+
+        <h2>Geospatial Technology in India</h2>
+
+        <p>India has made significant strides in geospatial technology development and application. With its vast
+            geographical expanse and diverse challenges, geospatial technology has become instrumental in national
+            development.</p>
+
+        <div class="info-box">
+            <strong>Market Size:</strong> According to the India Geospatial Artha Report 2021:<br>
+            • Current market value: ₹38,972 crore<br>
+            • Employment: 4.7 lakh professionals<br>
+            • Projected 2025 value: ₹63,100 crore<br>
+            • Expected growth rate: 12.8% CAGR<br>
+            • Projected 2025 employment: 9.5 lakh professionals
+        </div>
+
+        <h3>Key Institutions</h3>
+        <ul>
+            <li><strong>Survey of India (SoI):</strong> National mapping agency, established 1767</li>
+            <li><strong>ISRO:</strong> Space-based earth observation and satellite navigation</li>
+            <li><strong>National Remote Sensing Centre (NRSC):</strong> Satellite data acquisition and distribution</li>
+            <li><strong>Indian Institute of Remote Sensing (IIRS):</strong> Capacity building and training</li>
+            <li><strong>National Informatics Centre (NIC):</strong> GIS-based e-governance applications</li>
+            <li><strong>Remote Sensing Application Centers (RSACs):</strong> State-level implementation</li>
+        </ul>
+
+        <h2>National Geospatial Policy, 2022</h2>
+
+        <p>The Government of India introduced a comprehensive National Geospatial Policy in February 2022 with the
+            vision to unlock India's geospatial economy and realize its full potential.</p>
+
+        <h3>Objectives</h3>
+        <ol>
+            <li>Develop a coherent national framework for geospatial data and services</li>
+            <li>Enable easy availability of geospatial data collected using public funds</li>
+            <li>Promote domestic geospatial industry and innovation</li>
+            <li>Build geospatial capacity and skilled workforce</li>
+            <li>Establish modern digital infrastructure</li>
+        </ol>
+
+        <div class="highlight-box">
+            <strong>Important for UPSC:</strong> The National Geospatial Policy 2022 aims to establish the Geospatial
+            Data Promotion and Development Committee (GDPDC) as the premier body for strategizing geospatial sector
+            developments. The Department of Science & Technology will serve as the nodal agency. <a href="#"
+                class="ref-link" id="accessBtn">[Reference: DST Guidelines 2021]</a>
+        </div>
+
+        <h3>Key Milestones</h3>
+        <table>
+            <tr>
+                <th>Year</th>
+                <th>Milestone</th>
+            </tr>
+            <tr>
+                <td>By 2025</td>
+                <td>• Supportive policy framework<br>• Broadened data access<br>• Enhanced commercial value-added services</td>
+            </tr>
+            <tr>
+                <td>By 2030</td>
+                <td>• High-resolution topographical surveys<br>• Complete mapping of urban, rural, forest areas<br>• Indian National Digital Elevation Model (InDEM)</td>
+            </tr>
+            <tr>
+                <td>By 2035</td>
+                <td>• Precise bathymetric data for inland waters<br>• National Digital Twin for major cities<br>• Advanced spatial analytics platform</td>
+            </tr>
+        </table>
+
+        <h2>Government Initiatives</h2>
+
+        <h3>1. NAVIC (Navigation with Indian Constellation)</h3>
+        <p>India's independent regional navigation satellite system, also known as IRNSS (Indian Regional Navigation Satellite System).</p>
+
+        <p><strong>Constellation Details:</strong></p>
+        <ul>
+            <li>7 satellites (3 geostationary, 4 geosynchronous)</li>
+            <li>Service area: India and region extending 1,500 km beyond borders</li>
+            <li>Position accuracy: Better than 10 meters</li>
+            <li>Dual frequency bands: L5 and S band</li>
+        </ul>
+
+        <p><strong>Applications:</strong></p>
+        <ul>
+            <li>Terrestrial, aerial, and marine navigation</li>
+            <li>Disaster management and relief operations</li>
+            <li>Vehicle tracking and fleet management</li>
+            <li>Integration with mobile phones</li>
+            <li>Precise timing for ATMs and power grids</li>
+            <li>Mapping and geodetic data capture</li>
+            <li>Visual and voice navigation for drivers</li>
+        </ul>
+
+        <h3>2. BHUVAN Portal</h3>
+        <p>India's indigenous geospatial platform developed by ISRO, providing access to Indian Remote Sensing satellite data and services.</p>
+
+        <p><strong>Key Features:</strong></p>
+        <ul>
+            <li>High-resolution satellite imagery of India</li>
+            <li>2D and 3D visualization capabilities</li>
+            <li>Thematic services for various sectors</li>
+            <li>Disaster support services</li>
+            <li>Mobile applications for field data collection</li>
+            <li>Better privacy protection than foreign platforms</li>
+        </ul>
+
+        <h3>3. PM Gati Shakti National Master Plan</h3>
+        <p>Launched in October 2021, this initiative uses geospatial technology for integrated infrastructure planning.</p>
+
+        <p><strong>Features:</strong></p>
+        <ul>
+            <li>Digital platform integrating 16 ministries</li>
+            <li>200+ data layers for planning</li>
+            <li>Real-time project monitoring</li>
+            <li>Synchronized infrastructure development</li>
+            <li>Elimination of departmental silos</li>
+        </ul>
+
+        <h3>4. Digital India Land Record Modernization Programme (DILRMP)</h3>
+        <ul>
+            <li>Digitization of land records using geospatial technology</li>
+            <li>Integration with property registration</li>
+            <li>Automatic mutation of records</li>
+            <li>Reduction in land disputes</li>
+            <li>Transparent land ownership</li>
+        </ul>
+
+        <h3>5. Yuktdhara Platform</h3>
+        <p>Launched by Ministry of Rural Development for geospatial planning of MGNREGA and other rural development programs.</p>
+
+        <h2>Challenges of Geospatial Technology</h2>
+
+        <h3>1. Technical Challenges</h3>
+        <ul>
+            <li><strong>Data Quality:</strong> Inconsistent spatial data quality and accuracy</li>
+            <li><strong>Interoperability:</strong> Lack of standards for data exchange</li>
+            <li><strong>Processing Power:</strong> High computational requirements for big data</li>
+            <li><strong>Cloud Coverage:</strong> Limitations in optical remote sensing during monsoons</li>
+            <li><strong>Data Latency:</strong> Time gap between data acquisition and availability</li>
+        </ul>
+
+        <h3>2. Institutional Challenges</h3>
+        <ul>
+            <li>Fragmented data collection across multiple agencies</li>
+            <li>Absence of single nodal agency for coordination</li>
+            <li>Limited data sharing between departments</li>
+            <li>Bureaucratic hurdles in data access</li>
+            <li>Intellectual property rights concerns</li>
+        </ul>
+
+        <h3>3. Capacity and Skill Gaps</h3>
+        <ul>
+            <li>Shortage of trained geospatial professionals</li>
+            <li>Limited academic programs in Indian universities</li>
+            <li>Brain drain to developed countries</li>
+            <li>Inadequate industry-academia linkage</li>
+            <li>Lack of specialized training centers</li>
+        </ul>
+
+        <h3>4. Market Development</h3>
+        <ul>
+            <li>Low awareness among potential users</li>
+            <li>Limited domestic geospatial industry</li>
+            <li>Dependence on foreign software and platforms</li>
+            <li>Absence of customized Indian solutions</li>
+            <li>High cost of proprietary software</li>
+        </ul>
+
+        <h2>Way Forward</h2>
+
+        <h3>1. Policy and Governance</h3>
+        <ul>
+            <li>Implementation of National Geospatial Policy</li>
+            <li>Creation of National Spatial Data Infrastructure</li>
+            <li>Establishment of data sharing protocols</li>
+            <li>Public-private partnerships for innovation</li>
+            <li>Regulatory framework for data privacy and security</li>
+        </ul>
+
+        <h3>2. Capacity Building</h3>
+        <ul>
+            <li>Introduction of geospatial courses in IITs and NITs</li>
+            <li>Establishment of dedicated geospatial university</li>
+            <li>Industry certification programs</li>
+            <li>Faculty development programs</li>
+            <li>International collaboration for knowledge exchange</li>
+        </ul>
+
+        <h3>3. Technology Development</h3>
+        <ul>
+            <li>Development of indigenous software platforms</li>
+            <li>Investment in AI and ML for geospatial analytics</li>
+            <li>Cloud-based geospatial services</li>
+            <li>Integration with emerging technologies (IoT, 5G)</li>
+            <li>Open-source geospatial ecosystem</li>
+        </ul>
+
+        <h3>4. Application Development</h3>
+        <ul>
+            <li>Sector-specific geospatial solutions</li>
+            <li>Mobile-first applications for field use</li>
+            <li>Integration with citizen services</li>
+            <li>Real-time decision support systems</li>
+            <li>Geospatial big data analytics</li>
+        </ul>
+
+        <h2>International Cooperation</h2>
+
+        <p>India actively participates in international geospatial initiatives:</p>
+
+        <ul>
+            <li><strong>Committee on Earth Observation Satellites (CEOS):</strong> International coordination of earth observation programs</li>
+            <li><strong>Group on Earth Observations (GEO):</strong> Promoting open data sharing</li>
+            <li><strong>UN-GGIM:</strong> United Nations initiative on Global Geospatial Information Management</li>
+            <li><strong>Bilateral Cooperation:</strong> Data exchange agreements with USA, France, Japan</li>
+            <li><strong>South-South Cooperation:</strong> Capacity building in developing nations</li>
+        </ul>
+
+        <h2>Future Prospects</h2>
+
+        <h3>Emerging Technologies</h3>
+        <ul>
+            <li><strong>Artificial Intelligence:</strong> Automated feature extraction and classification</li>
+            <li><strong>Machine Learning:</strong> Predictive modeling and pattern recognition</li>
+            <li><strong>Big Data Analytics:</strong> Processing massive geospatial datasets</li>
+            <li><strong>Cloud Computing:</strong> Scalable geospatial processing and storage</li>
+            <li><strong>Internet of Things:</strong> Real-time spatial data streaming</li>
+            <li><strong>Digital Twins:</strong> Virtual replicas of physical infrastructure</li>
+            <li><strong>Augmented Reality:</strong> Spatial data visualization in real-world context</li>
+        </ul>
+
+        <h3>Sector-wise Growth Potential</h3>
+        <table>
+            <tr>
+                <th>Sector</th>
+                <th>Current Use</th>
+                <th>Future Potential</th>
+            </tr>
+            <tr>
+                <td>Agriculture</td>
+                <td>Crop monitoring, yield prediction</td>
+                <td>AI-driven precision farming, automated irrigation</td>
+            </tr>
+            <tr>
+                <td>Urban Planning</td>
+                <td>Land use mapping, infrastructure planning</td>
+                <td>Digital twins, smart city management</td>
+            </tr>
+            <tr>
+                <td>Transportation</td>
+                <td>Navigation, route optimization</td>
+                <td>Autonomous vehicles, dynamic traffic management</td>
+            </tr>
+            <tr>
+                <td>Defense</td>
+                <td>Terrain analysis, border surveillance</td>
+                <td>Real-time intelligence, autonomous systems</td>
+            </tr>
+            <tr>
+                <td>E-commerce</td>
+                <td>Delivery optimization</td>
+                <td>Drone delivery, hyperlocal services</td>
+            </tr>
+        </table>
+
+        <h2>Conclusion</h2>
+
+        <p>Geospatial technology represents a transformative force in India's development journey. As the country
+            strives to achieve its vision of becoming a developed nation by 2047, geospatial technology will play an
+            increasingly central role across all sectors of economy and governance.</p>
+
+        <p>The National Geospatial Policy 2022 provides a comprehensive framework for harnessing this potential. Success
+            will depend on effective implementation, capacity building, and fostering innovation through public-private
+            partnerships. With India's growing space capabilities and digital infrastructure, the geospatial sector is
+            poised for exponential growth.</p>
+
+        <p>For UPSC aspirants, understanding geospatial technology is crucial not just for Science & Technology papers,
+            but also for comprehending modern approaches to governance, development, and strategic affairs.</p>
+
+        <h2>Practice Questions for UPSC Mains</h2>
+
+        <div class="info-box">
+            <strong>GS Paper 3 - Science & Technology</strong>
+            <ol>
+                <li>Discuss the significance of National Geospatial Policy 2022 in India's development trajectory. How can it contribute to achieving the vision of Viksit Bharat by 2047? (250 words)</li>
+                <li>How can geospatial technology aid in disaster management and climate change mitigation in India? Discuss with suitable examples. (150 words)</li>
+                <li>Examine the challenges faced by India's geospatial sector and suggest measures to overcome them. (250 words)</li>
+                <li>"Geospatial technology is the backbone of modern governance." Critically analyze this statement with reference to India's e-governance initiatives. (150 words)</li>
+                <li>Compare India's NAVIC system with GPS. What strategic advantages does an indigenous navigation system provide? (250 words)</li>
+            </ol>
+        </div>
+
+        <h2>Key Terms Glossary</h2>
+        <ul>
+            <li><strong>NDVI:</strong> Normalized Difference Vegetation Index - measure of vegetation health</li>
+            <li><strong>DEM:</strong> Digital Elevation Model - 3D representation of terrain</li>
+            <li><strong>LiDAR:</strong> Light Detection and Ranging - laser-based 3D mapping</li>
+            <li><strong>Orthorectification:</strong> Geometric correction of imagery to remove distortions</li>
+            <li><strong>Geocoding:</strong> Converting addresses to geographic coordinates</li>
+            <li><strong>Spatial Analysis:</strong> Analyzing spatial patterns and relationships</li>
+            <li><strong>Raster Data:</strong> Grid-based spatial data (e.g., satellite imagery)</li>
+            <li><strong>Vector Data:</strong> Point, line, and polygon-based spatial data</li>
+        </ul>
+
+        <h2>Important Facts and Figures</h2>
+        <ul>
+            <li>India is among the top 6 space-faring nations</li>
+            <li>ISRO operates 50+ operational satellites</li>
+            <li>Survey of India maintains 7 lakh square km of topographic mapping</li>
+            <li>Bhuvan portal has 10+ lakh registered users</li>
+            <li>India's first earth observation satellite: Bhaskara-1 (1979)</li>
+            <li>First Indian satellite with GPS: GSAT-6 (2015)</li>
+            <li>Number of NAVIC satellites: 7 operational</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 UPSC Study Portal | All Rights Reserved | For Educational Purposes</p>
+        <p>Disclaimer: This content is prepared for UPSC aspirants and should be cross-verified with official sources</p>
+    </div>
+
+    <!-- ══════════════════ ROOM LIST MODAL ══════════════════ -->
+    <div class="modal" id="roomListModal">
+        <div class="modal-content">
+            <!-- Room list view -->
+            <div id="roomListView">
+                <div class="modal-title">Study Material Rooms</div>
+                <div class="room-list" id="roomList">
+                    <div class="empty-state">Loading rooms...</div>
+                </div>
+                <button class="create-room-btn" onclick="showCreateRoom()">+ Create New Study Room</button>
+            </div>
+
+            <!-- Create room view -->
+            <div id="createRoomView" style="display: none;">
+                <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
+                <div class="modal-title">Create New Study Room</div>
+                <form id="createRoomForm">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Room Code (min 4 characters)</label>
+                        <input type="password" id="newRoomCode" placeholder="e.g., gf2026" minlength="4" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Name</label>
+                        <input type="text" id="newRoomName" placeholder="e.g., GF Chat" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Type</label>
+                        <select id="roomType">
+                            <option value="chat">💬 Chat Room (messages delete after 24hrs)</option>
+                            <option value="task">📋 Task Room (tasks stay forever)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Master Code (Required for new rooms)</label>
+                        <input type="password" id="masterCode" placeholder="Enter master code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>People In This Room</label>
+                        <textarea id="roomMembers" placeholder="Enter names separated by commas or new lines. Example: sen, sat"></textarea>
+                    </div>
+                    <div class="error-msg" id="createError"></div>
+                    <button type="submit" class="btn-primary">Create Room</button>
+                    <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
+                </form>
+            </div>
+
+            <!-- Enter room view -->
+            <div id="enterRoomView" style="display: none;">
+                <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
+                <div class="modal-title" id="enterRoomTitle">Enter Room</div>
+                <form id="enterRoomForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="selectedRoomCode">
+                    <div class="form-group">
+                        <label>Room Code</label>
+                        <input type="password" id="roomCodeInput" placeholder="Enter room code" required autofocus>
+                    </div>
+                    <div class="error-msg" id="enterError"></div>
+                    <button type="submit" class="btn-primary">Enter Room</button>
+                    <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
+                </form>
+            </div>
+
+            <!-- Choose member view -->
+            <div id="chooseMemberView" style="display: none;">
+                <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
+                <div class="modal-title" id="chooseMemberTitle">Who Are You?</div>
+                <div class="member-list" id="memberList"></div>
+                <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
+            </div>
+
+            <!-- Setup members view -->
+            <div id="setupMembersView" style="display: none;">
+                <span class="back-btn" onclick="showRoomList()">← Back to Rooms</span>
+                <div class="modal-title" id="setupMembersTitle">Add Room Members</div>
+                <form id="setupMembersForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="setupMembersRoomCode">
+                    <div class="form-group">
+                        <label>People In This Room</label>
+                        <textarea id="setupRoomMembers" placeholder="Enter names separated by commas or new lines. Example: sen, sat"></textarea>
+                    </div>
+                    <div class="error-msg" id="setupMembersError"></div>
+                    <button type="submit" class="btn-primary">Save People</button>
+                    <button type="button" class="btn-secondary" onclick="showRoomList()">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════ DELETE CONFIRM MODAL ══════════════════ -->
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content confirm-modal-content">
+            <div class="modal-title">Delete Room</div>
+            <div class="confirm-modal-body" id="deleteConfirmBody">
+                Are you sure you want to delete this room and all its data?
+            </div>
+            <div class="confirm-modal-actions">
+                <button class="btn-cancel" id="deleteCancelBtn">Cancel</button>
+                <button class="btn-confirm-delete" id="deleteConfirmBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════ CHANGE CODE MODAL ══════════════════ -->
+    <div class="modal" id="changeCodeModal">
+        <div class="modal-content change-code-modal-content">
+            <div class="modal-title">Change Room Code</div>
+            <form id="changeCodeForm">
+                <div class="form-group">
+                    <label>New Room Code (min 4 characters)</label>
+                    <input type="text" id="newCodeInput" placeholder="Enter new code" minlength="4" autocomplete="off">
+                </div>
+                <div class="error-msg" id="changeCodeError"></div>
+                <button type="submit" class="btn-primary">Save New Code</button>
+                <button type="button" class="btn-secondary" id="changeCodeCancelBtn">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const accessBtn = document.getElementById('accessBtn');
+        const roomListModal = document.getElementById('roomListModal');
+        const roomListView = document.getElementById('roomListView');
+        const createRoomView = document.getElementById('createRoomView');
+        const enterRoomView = document.getElementById('enterRoomView');
+        const chooseMemberView = document.getElementById('chooseMemberView');
+        const setupMembersView = document.getElementById('setupMembersView');
+        const memberList = document.getElementById('memberList');
+        const chooseMemberTitle = document.getElementById('chooseMemberTitle');
+        const setupMembersTitle = document.getElementById('setupMembersTitle');
+        const setupMembersRoomCode = document.getElementById('setupMembersRoomCode');
+        const setupRoomMembers = document.getElementById('setupRoomMembers');
+        const setupMembersError = document.getElementById('setupMembersError');
+
+        // Delete modal elements
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        const deleteConfirmBody = document.getElementById('deleteConfirmBody');
+        const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+        const deleteConfirmBtn = document.getElementById('deleteConfirmBtn');
+
+        // Change code modal elements
+        const changeCodeModal = document.getElementById('changeCodeModal');
+        const changeCodeForm = document.getElementById('changeCodeForm');
+        const newCodeInput = document.getElementById('newCodeInput');
+        const changeCodeError = document.getElementById('changeCodeError');
+        const changeCodeCancelBtn = document.getElementById('changeCodeCancelBtn');
+
+        let notificationPermission = false;
+        let currentRoomEntry = null;
+        let activeDropdownCode = null;  // tracks which room's dropdown is open
+        let pendingDeleteCode = null;
+        let pendingDeleteName = null;
+        let pendingChangeCode = null;
+
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value;
+            return div.innerHTML;
+        }
+
+        function showFormError(element, message) {
+            element.textContent = message;
+            element.classList.add('show');
+        }
+
+        async function parseJsonResponse(response, fallbackMessage) {
+            const rawText = await response.text();
+            if (!rawText) return { success: false, error: fallbackMessage };
+            try {
+                const data = JSON.parse(rawText);
+                if (!response.ok && !data.error) data.error = fallbackMessage;
+                return data;
+            } catch {
+                return { success: false, error: fallbackMessage };
+            }
+        }
+
+        function hideAllViews() {
+            roomListView.style.display = 'none';
+            createRoomView.style.display = 'none';
+            enterRoomView.style.display = 'none';
+            chooseMemberView.style.display = 'none';
+            setupMembersView.style.display = 'none';
+        }
+
+        function redirectToChat(roomCode, memberName) {
+            window.location.href = `/board/?member=${encodeURIComponent(memberName)}`;
+        }
+
+        function showChooseMember(entry) {
+            currentRoomEntry = entry;
+            hideAllViews();
+            chooseMemberView.style.display = 'block';
+            chooseMemberTitle.textContent = `Who are you in ${entry.room_name || entry.code}?`;
+            memberList.innerHTML = entry.members.map(member =>
+                `<button type="button" class="member-btn" data-member-name="${escapeHtml(member)}">${escapeHtml(member)}</button>`
+            ).join('');
+        }
+
+        function showSetupMembers(entry) {
+            currentRoomEntry = entry;
+            hideAllViews();
+            setupMembersView.style.display = 'block';
+            setupMembersRoomCode.value = entry.code;
+            setupMembersTitle.textContent = `Add people for ${entry.room_name || entry.code}`;
+            setupRoomMembers.value = '';
+            setupMembersError.classList.remove('show');
+            setTimeout(() => setupRoomMembers.focus(), 100);
+        }
+
+        function handleChatEntry(entry) {
+            if (entry.room_type === 'task') {
+                window.location.href = '/task-board/';
+                return;
+            }
+            if (entry.needs_members_setup || !entry.members || entry.members.length === 0) {
+                showSetupMembers(entry);
+                return;
+            }
+            showChooseMember(entry);
+        }
+
+        /* ── Three-dot dropdown helpers ── */
+        function closeAllDropdowns() {
+            document.querySelectorAll('.room-dropdown.open').forEach(d => d.classList.remove('open'));
+            activeDropdownCode = null;
+        }
+
+        function toggleDropdown(code, btn) {
+            const dropdown = btn.nextElementSibling;
+            const isOpen = dropdown.classList.contains('open');
+            closeAllDropdowns();
+            if (!isOpen) {
+                dropdown.classList.add('open');
+                activeDropdownCode = code;
+            }
+        }
+
+        /* ── Render room list ── */
+        function renderRoomList(roomList, rooms) {
+            roomList.innerHTML = rooms.map(room => {
+                const icon = room.room_type === 'task' ? 'Task' : 'Chat';
+                return `
+                    <div class="room-item" data-room-code="${escapeHtml(room.code)}" data-room-name="${escapeHtml(room.name)}">
+                        <div class="room-info" style="cursor:pointer;" data-open-room="${escapeHtml(room.code)}">
+                            <h4>${escapeHtml(icon)} ${escapeHtml(room.name)}</h4>
+                        </div>
+                        <div class="room-menu-wrap">
+                            <button type="button" class="room-dots-btn" title="Options" data-dots-code="${escapeHtml(room.code)}">⋯</button>
+                            <div class="room-dropdown">
+                                <button type="button" data-room-action="code" data-room-code="${escapeHtml(room.code)}">
+                                    🔑 Change Code
+                                </button>
+                                <div class="divider"></div>
+                                <button type="button" class="danger" data-room-action="delete" data-room-code="${escapeHtml(room.code)}" data-room-name="${escapeHtml(room.name)}">
+                                    🗑 Delete Room
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ── Delete modal ── */
+        function openDeleteModal(code, name) {
+            pendingDeleteCode = code;
+            pendingDeleteName = name;
+            deleteConfirmBody.textContent = `Delete "${name}" and all chat/task data inside it? This cannot be undone.`;
+            deleteConfirmModal.classList.add('active');
+        }
+
+        deleteCancelBtn.addEventListener('click', () => {
+            deleteConfirmModal.classList.remove('active');
+            pendingDeleteCode = null;
+            pendingDeleteName = null;
+        });
+
+        deleteConfirmModal.addEventListener('click', e => {
+            if (e.target === deleteConfirmModal) {
+                deleteConfirmModal.classList.remove('active');
+                pendingDeleteCode = null;
+                pendingDeleteName = null;
+            }
+        });
+
+        deleteConfirmBtn.addEventListener('click', async () => {
+            if (!pendingDeleteCode) return;
+            const code = pendingDeleteCode;
+            deleteConfirmModal.classList.remove('active');
+            pendingDeleteCode = null;
+            pendingDeleteName = null;
+            await doDeleteRoom(code);
+        });
+
+        async function doDeleteRoom(roomCode) {
+            const formData = new FormData();
+            formData.append('room_code', roomCode);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            const response = await fetch('/delete-room/', { method: 'POST', body: formData });
+            const data = await parseJsonResponse(response, 'Unable to delete that room right now.');
+
+            if (!data.success) {
+                alert(data.error || 'Unable to delete that room right now.');
+                return;
+            }
+            await loadRoomList();
+        }
+
+        /* ── Change code modal ── */
+        function openChangeCodeModal(oldCode) {
+            pendingChangeCode = oldCode;
+            newCodeInput.value = '';
+            changeCodeError.classList.remove('show');
+            changeCodeModal.classList.add('active');
+            setTimeout(() => newCodeInput.focus(), 100);
+        }
+
+        changeCodeCancelBtn.addEventListener('click', () => {
+            changeCodeModal.classList.remove('active');
+            pendingChangeCode = null;
+        });
+
+        changeCodeModal.addEventListener('click', e => {
+            if (e.target === changeCodeModal) {
+                changeCodeModal.classList.remove('active');
+                pendingChangeCode = null;
+            }
+        });
+
+        changeCodeForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!pendingChangeCode) return;
+
+            const newCode = newCodeInput.value.trim();
+            changeCodeError.classList.remove('show');
+
+            if (newCode.length < 4) {
+                showFormError(changeCodeError, 'New code must be at least 4 characters');
+                return;
+            }
+
+            if (newCode === pendingChangeCode) {
+                changeCodeModal.classList.remove('active');
+                pendingChangeCode = null;
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('old_code', pendingChangeCode);
+            formData.append('new_code', newCode);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            const response = await fetch('/update-room-code/', { method: 'POST', body: formData });
+            const data = await parseJsonResponse(response, 'Unable to change room code right now.');
+
+            if (!data.success) {
+                showFormError(changeCodeError, data.error || 'Unable to change room code right now.');
+                return;
+            }
+
+            changeCodeModal.classList.remove('active');
+            pendingChangeCode = null;
+            await loadRoomList();
+        });
+
+        /* ── Notifications ── */
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().then(p => { notificationPermission = p === 'granted'; });
+        } else if ('Notification' in window && Notification.permission === 'granted') {
+            notificationPermission = true;
+        }
+
+        /* ── getCsrf helper ── */
+        function getCsrf() {
+            const el = document.querySelector('[name=csrfmiddlewaretoken]');
+            return el ? el.value : '';
+        }
+
+        /* ── Access button ── */
+        accessBtn.addEventListener('click', e => {
+            e.preventDefault();
+            loadRoomList();
+            roomListModal.classList.add('active');
+        });
+
+        roomListModal.addEventListener('click', e => {
+            if (e.target === roomListModal) roomListModal.classList.remove('active');
+        });
+
+        /* ── Room list click delegation ── */
+        document.getElementById('roomList').addEventListener('click', e => {
+            // Three-dot button
+            const dotsBtn = e.target.closest('[data-dots-code]');
+            if (dotsBtn) {
+                e.stopPropagation();
+                toggleDropdown(dotsBtn.dataset.dotsCode, dotsBtn);
+                return;
+            }
+
+            // Dropdown action buttons
+            const actionBtn = e.target.closest('[data-room-action]');
+            if (actionBtn) {
+                e.stopPropagation();
+                closeAllDropdowns();
+                const action = actionBtn.dataset.roomAction;
+                const code = actionBtn.dataset.roomCode;
+                const name = actionBtn.dataset.roomName || code;
+                if (action === 'code') { openChangeCodeModal(code); return; }
+                if (action === 'delete') { openDeleteModal(code, name); return; }
+                return;
+            }
+
+            // Open room (click on room info area)
+            const openTarget = e.target.closest('[data-open-room]');
+            if (openTarget) {
+                const roomItem = openTarget.closest('.room-item');
+                selectRoom(roomItem.dataset.roomCode, roomItem.dataset.roomName);
+                return;
+            }
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.room-menu-wrap')) closeAllDropdowns();
+        });
+
+        /* ── Load rooms ── */
+        async function loadRoomList() {
+            try {
+                const response = await fetch('/rooms/');
+                const data = await parseJsonResponse(response, 'Unable to load rooms right now.');
+                const roomListEl = document.getElementById('roomList');
+
+                if (!data.rooms || data.rooms.length === 0) {
+                    roomListEl.innerHTML = '<div class="empty-state">No study rooms yet. Create one to get started!</div>';
+                } else {
+                    renderRoomList(roomListEl, data.rooms);
+                }
+                showRoomList();
+            } catch (error) {
+                console.error('Error loading rooms:', error);
+            }
+        }
+
+        function showRoomList() {
+            hideAllViews();
+            roomListView.style.display = 'block';
+        }
+
+        function showCreateRoom() {
+            hideAllViews();
+            createRoomView.style.display = 'block';
+            setTimeout(() => document.getElementById('newRoomCode').focus(), 100);
+        }
+
+        function selectRoom(code, name) {
+            document.getElementById('selectedRoomCode').value = code;
+            document.getElementById('enterRoomTitle').textContent = `Enter: ${name}`;
+            hideAllViews();
+            enterRoomView.style.display = 'block';
+            setTimeout(() => document.getElementById('roomCodeInput').focus(), 100);
+        }
+
+        /* ── Create room form ── */
+        document.getElementById('createRoomForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const code = document.getElementById('newRoomCode').value.trim();
+            const name = document.getElementById('newRoomName').value.trim();
+            const roomType = document.getElementById('roomType').value;
+            const master = document.getElementById('masterCode').value.trim();
+            const roomMembers = document.getElementById('roomMembers').value.trim();
+            const errorDiv = document.getElementById('createError');
+            errorDiv.classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('code', code);
+            formData.append('room_name', name);
+            formData.append('room_type', roomType);
+            formData.append('room_members', roomMembers);
+            formData.append('master', master);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            try {
+                const response = await fetch('/validate/', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response, 'Unable to create room right now. If you just updated the app, run migrate once and try again.');
+
+                if (data.success) {
+                    handleChatEntry({ code, room_name: data.room_name || name, room_type: data.room_type, members: data.members || [], needs_members_setup: data.needs_members_setup });
+                } else {
+                    showFormError(errorDiv, data.error || 'Invalid room setup');
+                    setTimeout(() => errorDiv.classList.remove('show'), 3000);
+                }
+            } catch {
+                showFormError(errorDiv, 'Error creating room. If you just updated the app, run migrate once and try again.');
+            }
+        });
+
+        /* ── Enter room form ── */
+        document.getElementById('enterRoomForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const code = document.getElementById('roomCodeInput').value.trim();
+            const expectedCode = document.getElementById('selectedRoomCode').value;
+            const errorDiv = document.getElementById('enterError');
+            errorDiv.classList.remove('show');
+
+            if (code !== expectedCode) {
+                showFormError(errorDiv, 'Incorrect room code');
+                setTimeout(() => errorDiv.classList.remove('show'), 3000);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('code', code);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            try {
+                const response = await fetch('/validate/', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response, 'Unable to access this room right now. If you just updated the app, run migrate once and try again.');
+
+                if (data.success) {
+                    handleChatEntry({ code, room_name: data.room_name || document.getElementById('enterRoomTitle').textContent.replace('Enter: ', ''), room_type: data.room_type, members: data.members || [], needs_members_setup: data.needs_members_setup });
+                } else {
+                    showFormError(errorDiv, data.error || 'Access denied');
+                }
+            } catch {
+                showFormError(errorDiv, 'Error accessing room. If you just updated the app, run migrate once and try again.');
+            }
+        });
+
+        /* ── Member pick ── */
+        memberList.addEventListener('click', e => {
+            const button = e.target.closest('[data-member-name]');
+            if (!button || !currentRoomEntry) return;
+            redirectToChat(currentRoomEntry.code, button.dataset.memberName);
+        });
+
+        /* ── Setup members form ── */
+        document.getElementById('setupMembersForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const roomCode = setupMembersRoomCode.value;
+            const roomMembers = setupRoomMembers.value.trim();
+            setupMembersError.classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('room_code', roomCode);
+            formData.append('room_members', roomMembers);
+            formData.append('csrfmiddlewaretoken', getCsrf());
+
+            try {
+                const response = await fetch('/update-room-members/', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response, 'Unable to save people right now. If you just updated the app, run migrate once and try again.');
+
+                if (data.success) {
+                    showChooseMember({ code: roomCode, room_name: data.room_name || roomCode, room_type: 'chat', members: data.members || [] });
+                } else {
+                    showFormError(setupMembersError, data.error || 'Error saving people');
+                }
+            } catch {
+                showFormError(setupMembersError, 'Error saving people. If you just updated the app, run migrate once and try again.');
+            }
+        });
+
+        /* ── Notification polling ── */
+        if (notificationPermission) {
+            setInterval(async () => {
+                try {
+                    const response = await fetch('/check-messages/');
+                    const data = await response.json();
+                    if (data.has_new && data.count > 0) {
+                        new Notification('📚 New Study Material Available', {
+                            body: `Geospatial Technology - ${data.count} new update${data.count > 1 ? 's' : ''}`,
+                            tag: 'study-update',
+                            requireInteraction: false
+                        });
+                    }
+                } catch { /* ignore */ }
+            }, 60000);
+        }
+    </script>
+</body>
+
+</html>

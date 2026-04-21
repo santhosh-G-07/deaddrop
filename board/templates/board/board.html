@@ -1,0 +1,1777 @@
+{% load tz %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace</title>
+    <style>
+        :root {
+            --app-bg: #f3f3f3;
+            --panel-bg: #ffffff;
+            --panel-muted: #fafafa;
+            --panel-soft: #f8f8f8;
+            --border: #e5e7eb;
+            --border-strong: #d4d4d8;
+            --text: #1f2937;
+            --text-soft: #6b7280;
+            --accent: #2563eb;
+            --accent-soft: #dbeafe;
+            --other-soft: #eef2f7;
+            --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--app-bg);
+            color: var(--text);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        .app-shell {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .titlebar {
+            height: 46px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 16px;
+            padding: 0 14px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .titlebar-left,
+        .titlebar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #2b7fff, #0f5ed9);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .menu-strip {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .menu-item,
+        .window-btn,
+        .toolbar-btn,
+        .assistant-tab,
+        .editor-tab,
+        .terminal-tab,
+        .activity-item {
+            border: none;
+            background: transparent;
+            color: inherit;
+        }
+
+        .menu-item {
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: #374151;
+            cursor: default;
+        }
+
+        .menu-item:hover,
+        .window-btn:hover,
+        .toolbar-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .titlebar-center {
+            display: flex;
+            justify-content: center;
+        }
+
+        .workspace-pill {
+            width: min(640px, 100%);
+            padding: 7px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fbfbfb;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .status-chip {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .window-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            color: #6b7280;
+            cursor: default;
+        }
+
+        .workspace-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 54px 280px minmax(0, 1fr) 340px;
+            overflow: hidden;
+        }
+
+        .activity-bar {
+            background: var(--panel-soft);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 0;
+            gap: 12px;
+        }
+
+        .activity-item {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: default;
+        }
+
+        .activity-item.active {
+            color: var(--accent);
+            border-color: #bfd2ff;
+            background: #eef4ff;
+        }
+
+        .activity-spacer {
+            flex: 1;
+        }
+
+        .explorer-pane,
+        .assistant-pane {
+            background: var(--panel-muted);
+            border-right: 1px solid var(--border);
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .assistant-pane {
+            border-right: none;
+            border-left: 1px solid var(--border);
+        }
+
+        .pane-header {
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: var(--text-soft);
+        }
+
+        .pane-action {
+            color: #94a3b8;
+            cursor: default;
+        }
+
+        .tree-scroll,
+        .assistant-body,
+        .terminal-body {
+            overflow: auto;
+        }
+
+        .tree-scroll {
+            padding: 14px 12px 20px;
+        }
+
+        .tree-root {
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .file-tree {
+            list-style: none;
+        }
+
+        .file-tree li {
+            padding: 6px 10px;
+            border-radius: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .file-tree li.folder {
+            font-weight: 600;
+        }
+
+        .file-tree li.file {
+            padding-left: 22px;
+            color: #4b5563;
+        }
+
+        .file-tree li.active {
+            background: #eaf1ff;
+            color: #0f5ed9;
+        }
+
+        .explorer-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding: 14px 16px;
+            color: var(--text-soft);
+            font-size: 12px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .editor-stack {
+            min-width: 0;
+            min-height: 0;
+            display: grid;
+            grid-template-rows: 42px minmax(0, 1fr) 170px;
+            background: var(--panel-bg);
+        }
+
+        .editor-tabs {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            padding: 0 10px;
+            background: #fbfbfc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .editor-tab {
+            padding: 12px 14px 10px;
+            border-radius: 10px 10px 0 0;
+            color: #64748b;
+            font-size: 13px;
+            cursor: default;
+        }
+
+        .editor-tab.active {
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid var(--border);
+            border-bottom-color: #ffffff;
+            margin-bottom: -1px;
+        }
+
+        .editor-pane {
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+            background-size: 72px 100%, 100% 32px;
+            background-color: #ffffff;
+        }
+
+        .editor-toolbar {
+            height: 44px;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(6px);
+        }
+
+        .breadcrumbs {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .editor-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar-btn {
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: #4b5563;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .chat-surface {
+            min-height: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 18px 24px 24px;
+            overflow: hidden;
+        }
+
+        .chat-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding-right: 8px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            position: relative;
+            width: fit-content;
+            max-width: min(62%, 540px);
+            min-width: 110px;
+            margin-bottom: 14px;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            cursor: context-menu;
+            transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+        }
+
+        .message:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .message.active {
+            border-color: #9dbdff;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.16);
+        }
+
+        .message.other-message {
+            margin-right: auto;
+            background: var(--other-soft);
+        }
+
+        .message.own-message {
+            margin-left: auto;
+            background: var(--accent-soft);
+        }
+
+        .message-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .message-sender {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #475569;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        .message-reply {
+            margin-bottom: 10px;
+            padding: 9px 11px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.56);
+            border-left: 3px solid #7aa2ff;
+        }
+
+        .message-reply-label,
+        .message-reply-sender {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .message-reply-label {
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-bottom: 2px;
+        }
+
+        .message-reply-sender {
+            margin-bottom: 4px;
+        }
+
+        .message-reply-text,
+        .message-text,
+        .compose-preview {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .message-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #111827;
+        }
+
+        .message-text.collapsed {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 8;
+        }
+
+        .message-toggle {
+            margin-top: 10px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .message-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            max-width: 520px;
+            margin: 70px auto;
+            text-align: center;
+            padding: 28px;
+            border: 1px dashed var(--border-strong);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-soft);
+            line-height: 1.6;
+        }
+
+        .composer-panel {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: var(--shadow);
+            flex-shrink: 0;
+        }
+
+        .compose-state {
+            display: none;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+        }
+
+        .compose-state.active {
+            display: flex;
+        }
+
+        .compose-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .compose-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .compose-preview {
+            color: #334155;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .compose-cancel {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .compose-cancel:hover {
+            background: #f8fafc;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 22px;
+            max-height: 320px;
+            resize: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #111827;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-y: hidden;
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .hint {
+            margin-top: 8px;
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: 0.02em;
+        }
+
+        .composer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .composer-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .member-badge {
+            display: none;
+        }
+
+        .emoji-wrap {
+            position: relative;
+        }
+
+        .emoji-btn {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .emoji-btn:hover {
+            background: #f8fafc;
+        }
+
+        .emoji-panel {
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 12px);
+            display: none;
+            width: min(320px, calc(100vw - 48px));
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            box-shadow: 0 18px 38px rgba(15, 23, 42, 0.16);
+            z-index: 10;
+        }
+
+        .emoji-panel.active {
+            display: block;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .emoji-chip {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 8px 0;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .emoji-chip:hover {
+            background: #eef4ff;
+            border-color: #bfd2ff;
+        }
+
+        .terminal-pane {
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid var(--border);
+            background: #fcfcfd;
+            overflow: hidden;
+        }
+
+        .terminal-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            background: #f8f8fa;
+        }
+
+        .terminal-tab {
+            padding: 6px 10px;
+            border-radius: 8px;
+            color: #64748b;
+            font-size: 12px;
+            cursor: default;
+        }
+
+        .terminal-tab.active {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: #111827;
+        }
+
+        .terminal-body {
+            flex: 1;
+            padding: 14px 16px;
+            background: #f7f8fa;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            color: #1f2937;
+        }
+
+        .terminal-line {
+            white-space: pre-wrap;
+        }
+
+        .terminal-line.muted {
+            color: #64748b;
+        }
+
+        .assistant-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            background: #ffffff;
+        }
+
+        .assistant-tab {
+            padding: 8px 10px;
+            border-radius: 10px;
+            color: #64748b;
+            font-size: 12px;
+            cursor: default;
+        }
+
+        .assistant-tab.active {
+            background: #eef4ff;
+            color: var(--accent);
+        }
+
+        .assistant-body {
+            padding: 14px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .assistant-card {
+            padding: 14px;
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        }
+
+        .assistant-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .assistant-card p,
+        .assistant-card li {
+            color: #374151;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .assistant-card ul {
+            list-style: none;
+            display: grid;
+            gap: 6px;
+        }
+
+        .context-menu {
+            position: fixed;
+            display: none;
+            min-width: 160px;
+            background: #ffffff;
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            box-shadow: 0 18px 38px rgba(15, 23, 42, 0.16);
+            z-index: 1100;
+            overflow: hidden;
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .context-menu button {
+            width: 100%;
+            padding: 12px 14px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            color: #1f2937;
+            cursor: pointer;
+        }
+
+        .context-menu button:hover {
+            background: #f8fafc;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.24);
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 90px;
+            z-index: 1200;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(520px, calc(100vw - 32px));
+            padding: 18px;
+            border-radius: 18px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 44px rgba(15, 23, 42, 0.18);
+        }
+
+        .modal-title {
+            margin-bottom: 16px;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-bottom: 1px solid var(--border-strong);
+            outline: none;
+            color: #111827;
+        }
+
+        .modal input::placeholder {
+            color: #94a3b8;
+        }
+
+        .modal textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #f8fafc;
+            color: #111827;
+            resize: vertical;
+        }
+
+        .modal textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .error {
+            margin-top: 10px;
+            color: #dc2626;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .error.show {
+            opacity: 1;
+        }
+
+        .member-pick-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .member-pick-btn {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #111827;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .member-pick-btn:hover {
+            background: #eef4ff;
+            border-color: #bfd2ff;
+        }
+
+        .member-help {
+            margin-top: 10px;
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .modal-copy {
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .modal-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .modal-btn:hover {
+            background: #f8fafc;
+        }
+
+        .modal-btn.primary:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 1280px) {
+            .workspace-grid {
+                grid-template-columns: 54px 230px minmax(0, 1fr) 300px;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .assistant-pane {
+                display: none;
+            }
+
+            .workspace-grid {
+                grid-template-columns: 54px 240px minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 860px) {
+            .activity-bar,
+            .explorer-pane,
+            .terminal-pane,
+            .workspace-pill,
+            .menu-strip,
+            .status-chip {
+                display: none;
+            }
+
+            .workspace-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .editor-stack {
+                grid-template-rows: 42px minmax(0, 1fr);
+            }
+
+            .chat-surface {
+                padding: 12px;
+            }
+
+            .message {
+                max-width: 92%;
+            }
+
+            .titlebar {
+                grid-template-columns: auto 1fr auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="titlebar">
+            <div class="titlebar-left">
+                <div class="brand-badge">VS</div>
+                <nav class="menu-strip" aria-hidden="true">
+                    <button type="button" class="menu-item">File</button>
+                    <button type="button" class="menu-item">Edit</button>
+                    <button type="button" class="menu-item">Selection</button>
+                    <button type="button" class="menu-item">View</button>
+                    <button type="button" class="menu-item">Go</button>
+                    <button type="button" class="menu-item">Run</button>
+                    <button type="button" class="menu-item">Terminal</button>
+                    <button type="button" class="menu-item">Help</button>
+                </nav>
+            </div>
+            <div class="titlebar-center">
+                <div class="workspace-pill">deaddrop-main</div>
+            </div>
+            <div class="titlebar-right">
+                <div class="status-chip">1</div>
+                <button type="button" class="window-btn" aria-hidden="true">_</button>
+                <button type="button" class="window-btn" aria-hidden="true">[]</button>
+                <button type="button" class="window-btn" aria-hidden="true">X</button>
+            </div>
+        </header>
+
+        <div class="workspace-grid">
+            <aside class="activity-bar" aria-hidden="true">
+                <button type="button" class="activity-item active">EXP</button>
+                <button type="button" class="activity-item">SRC</button>
+                <button type="button" class="activity-item">GIT</button>
+                <button type="button" class="activity-item">RUN</button>
+                <button type="button" class="activity-item">EXT</button>
+                <div class="activity-spacer"></div>
+                <button type="button" class="activity-item">USR</button>
+                <button type="button" class="activity-item">CFG</button>
+            </aside>
+
+            <aside class="explorer-pane" aria-hidden="true">
+                <div class="pane-header">
+                    <span>EXPLORER</span>
+                    <span class="pane-action">...</span>
+                </div>
+                <div class="tree-scroll">
+                    <div class="tree-root">DEADDROP-MAIN</div>
+                    <ul class="file-tree">
+                        <li class="folder">.tmp</li>
+                        <li class="folder">.venv</li>
+                        <li class="folder">board</li>
+                        <li class="folder">deaddrop</li>
+                        <li class="file">.env.example</li>
+                        <li class="file">.gitignore</li>
+                        <li class="file">ALL_FIXES_APPLIED.md</li>
+                        <li class="file">build.sh</li>
+                        <li class="file">db.sqlite3</li>
+                        <li class="file active">workspace.chat</li>
+                        <li class="file">manage.py</li>
+                        <li class="file">requirements.txt</li>
+                        <li class="file">runtime.txt</li>
+                        <li class="file">server_output.txt</li>
+                    </ul>
+                </div>
+                <div class="explorer-footer">
+                    <div>OUTLINE</div>
+                    <div>TIMELINE</div>
+                </div>
+            </aside>
+
+            <main class="editor-stack">
+                <div class="editor-tabs" aria-hidden="true">
+                    <button type="button" class="editor-tab">README.md</button>
+                    <button type="button" class="editor-tab active">workspace.chat</button>
+                    <button type="button" class="editor-tab">board.html</button>
+                </div>
+
+                <section class="editor-pane">
+                    <div class="editor-toolbar">
+                        <div class="breadcrumbs">board / rooms / {{ room_name }}</div>
+                        <div class="editor-actions">
+                            <button type="button" id="switchBtn" class="toolbar-btn">Change Room</button>
+                            <a href="{% url 'logout' %}" class="toolbar-btn">Exit</a>
+                        </div>
+                    </div>
+
+                    <div class="chat-surface">
+                        <div class="chat-scroll messages" id="chatScroll">
+                            {% if messages %}
+                            {% for message in messages %}
+                            <div class="message {% if message.is_own_message %}own-message{% else %}other-message{% endif %}" data-message-id="{{ message.id }}" data-is-own="{% if message.is_own_message %}true{% else %}false{% endif %}">
+                                <div class="message-header">
+                                    <div class="message-sender">{{ message.sender_label }}</div>
+                                    <div class="message-time">{{ message.created_at|localtime|date:"h:i A" }}{% if message.edited_at %} edited{% endif %}</div>
+                                </div>
+                                {% if message.reply_to %}
+                                <div class="message-reply">
+                                    <div class="message-reply-label">Reply to</div>
+                                    <div class="message-reply-sender">{{ message.reply_sender_label }}</div>
+                                    <div class="message-reply-text">{{ message.reply_to.text|truncatechars:120 }}</div>
+                                </div>
+                                {% endif %}
+                                <div class="message-text">{{ message.text }}</div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="empty-state">
+                                <h3>No notes yet</h3>
+                                <p>The center pane is the only live area. The rest of this workspace is just visual chrome.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="composer-panel">
+                            <form method="post" id="messageForm">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" id="messageAction" value="create">
+                                <input type="hidden" name="message_id" id="messageId">
+                                <input type="hidden" name="reply_to_id" id="replyToId">
+                                <input type="hidden" name="sender_name" id="senderNameInput" value="{{ current_member }}">
+                                <div class="compose-state" id="composeState">
+                                    <div class="compose-copy">
+                                        <div class="compose-label" id="composeLabel">REPLYING TO</div>
+                                        <div class="compose-preview" id="composePreview"></div>
+                                    </div>
+                                    <button type="button" class="compose-cancel" id="clearComposerBtn">Cancel</button>
+                                </div>
+                                <textarea name="text" id="messageInput" placeholder="Type here" autofocus></textarea>
+                                <div class="composer-toolbar">
+                                    <div class="composer-meta">
+                                        <div class="emoji-wrap">
+                                            <button type="button" class="emoji-btn" id="emojiToggleBtn">Emoji</button>
+                                            <div class="emoji-panel" id="emojiPanel">
+                                                <div class="emoji-grid" id="emojiGrid"></div>
+                                            </div>
+                                        </div>
+                                        <span class="member-badge" id="memberBadge">{% if current_member %}You are {{ current_member }}{% else %}Pick who you are{% endif %}</span>
+                                    </div>
+                                </div>
+                                <div class="hint" id="messageHint">Enter to send. Shift + Enter for a new line. Long messages collapse with Load more.</div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="terminal-pane" aria-hidden="true">
+                    <div class="terminal-tabs">
+                        <button type="button" class="terminal-tab">PROBLEMS</button>
+                        <button type="button" class="terminal-tab">OUTPUT</button>
+                        <button type="button" class="terminal-tab">DEBUG CONSOLE</button>
+                        <button type="button" class="terminal-tab active">TERMINAL</button>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-line muted">(base) PS C:\Users\Senthil\Downloads\deaddrop-main\deaddrop-main&gt; .\.venv\Scripts\python.exe manage.py runserver</div>
+                        <div class="terminal-line">Watching for file changes with StatReloader</div>
+                        <div class="terminal-line">Django version 5.0.1, using settings 'deaddrop.settings'</div>
+                        <div class="terminal-line">Starting development server at http://127.0.0.1:8000/</div>
+                        <div class="terminal-line muted">Current room: {{ room_name }}</div>
+                    </div>
+                </section>
+            </main>
+
+            <aside class="assistant-pane" aria-hidden="true">
+                <div class="assistant-tabs">
+                    <button type="button" class="assistant-tab">CHAT</button>
+                    <button type="button" class="assistant-tab">CLAUDE CODE</button>
+                    <button type="button" class="assistant-tab active">CODEX</button>
+                </div>
+                <div class="assistant-body">
+                    <div class="assistant-card">
+                        <div class="assistant-label">Workspace</div>
+                        <p>Room attached: <strong>{{ room_name }}</strong></p>
+                        <p>Long messages collapse until you open them. This room view still shows the last 24 hours.</p>
+                    </div>
+                    <div class="assistant-card">
+                        <div class="assistant-label">Notes</div>
+                        <ul>
+                            <li>Reply and edit are active in the center pane.</li>
+                            <li>Explorer, terminal, and right tabs are decorative only.</li>
+                            <li>New messages split by sender side.</li>
+                        </ul>
+                    </div>
+                    <div class="assistant-card">
+                        <div class="assistant-label">Agents</div>
+                        <ul>
+                            <li>CHAT - idle</li>
+                            <li>CLAUDE CODE - idle</li>
+                            <li>CODEX - attached</li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="modal" id="switchModal">
+        <div class="modal-content">
+            <div class="modal-title">Switch Room</div>
+            <div class="modal-copy">Enter a room code to jump into another room. If that room has saved names, you will choose who you are next.</div>
+            <form id="switchForm">
+                {% csrf_token %}
+                <input type="text" id="newRoomCode" name="code" placeholder="Enter room code" minlength="4" autocomplete="off" autofocus>
+                <div class="error" id="switchError">Code too short</div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="identityModal">
+        <div class="modal-content">
+            <div class="modal-title" id="identityTitle">Choose Your Name</div>
+            <div class="modal-copy" id="identityCopy">Pick who you are in this room before sending messages.</div>
+
+            <div id="identityChooseView">
+                <div class="member-pick-list" id="identityMemberList"></div>
+            </div>
+
+            <form id="identitySetupForm" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" id="identityRoomCode">
+                <textarea id="identityMembersInput" placeholder="Enter names separated by commas or new lines. Example: sen, sat"></textarea>
+                <div class="error" id="identityError"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="modal-btn primary">Save People</button>
+                    <button type="button" class="modal-btn" id="identityCancelBtn">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="context-menu" id="messageMenu">
+        <button type="button" data-menu-action="reply">Reply</button>
+        <button type="button" data-menu-action="edit" id="editMessageOption">Edit</button>
+    </div>
+
+    {{ room_members|json_script:"roomMembersData" }}
+    {{ current_member|default:''|json_script:"currentMemberData" }}
+    {{ room_code|json_script:"roomCodeData" }}
+    {{ room_name|json_script:"roomNameData" }}
+
+    <script>
+        const defaultPlaceholder = 'Type here';
+        const defaultHint = 'Enter to send. Shift + Enter for a new line. Long messages collapse with Load more.';
+        const lockedHint = 'Choose who you are in this room before sending messages.';
+        const menuWidth = 160;
+        const menuPadding = 16;
+        const emojiChoices = [
+            '\u{1F642}', '\u{1F44B}', '\u{1F60A}', '\u{1F389}', '\u{1F525}', '\u{1F44D}', '\u{1F680}', '\u{1F4A1}',
+            '\u{1F62D}', '\u{1F602}', '\u{1F970}', '\u{1F914}', '\u{1F62E}', '\u{1F60E}', '\u{2764}\u{FE0F}', '\u{1F499}',
+            '\u{1F44F}', '\u{2705}', '\u{1F31F}', '\u{1F4DA}', '\u{1F4AC}', '\u{1F517}', '\u{1F4CC}', '\u{1F4DD}'
+        ];
+        const chatScroll = document.getElementById('chatScroll');
+        const messageInput = document.getElementById('messageInput');
+        const messageForm = document.getElementById('messageForm');
+        const messageAction = document.getElementById('messageAction');
+        const messageIdInput = document.getElementById('messageId');
+        const replyToIdInput = document.getElementById('replyToId');
+        const senderNameInput = document.getElementById('senderNameInput');
+        const composeState = document.getElementById('composeState');
+        const composeLabel = document.getElementById('composeLabel');
+        const composePreview = document.getElementById('composePreview');
+        const clearComposerBtn = document.getElementById('clearComposerBtn');
+        const messageHint = document.getElementById('messageHint');
+        const memberBadge = document.getElementById('memberBadge');
+        const emojiToggleBtn = document.getElementById('emojiToggleBtn');
+        const emojiPanel = document.getElementById('emojiPanel');
+        const emojiGrid = document.getElementById('emojiGrid');
+        const messageMenu = document.getElementById('messageMenu');
+        const editMessageOption = document.getElementById('editMessageOption');
+        const switchBtn = document.getElementById('switchBtn');
+        const switchModal = document.getElementById('switchModal');
+        const switchForm = document.getElementById('switchForm');
+        const newRoomCode = document.getElementById('newRoomCode');
+        const switchError = document.getElementById('switchError');
+        const identityModal = document.getElementById('identityModal');
+        const identityTitle = document.getElementById('identityTitle');
+        const identityCopy = document.getElementById('identityCopy');
+        const identityChooseView = document.getElementById('identityChooseView');
+        const identityMemberList = document.getElementById('identityMemberList');
+        const identitySetupForm = document.getElementById('identitySetupForm');
+        const identityRoomCode = document.getElementById('identityRoomCode');
+        const identityMembersInput = document.getElementById('identityMembersInput');
+        const identityError = document.getElementById('identityError');
+        const identityCancelBtn = document.getElementById('identityCancelBtn');
+        const messageList = document.querySelector('.messages');
+        const roomMembers = JSON.parse(document.getElementById('roomMembersData').textContent);
+        const currentMember = JSON.parse(document.getElementById('currentMemberData').textContent);
+        const currentRoomCode = JSON.parse(document.getElementById('roomCodeData').textContent);
+        const currentRoomName = JSON.parse(document.getElementById('roomNameData').textContent);
+        let selectedMessage = null;
+        let pendingRoomEntry = {
+            code: currentRoomCode,
+            room_name: currentRoomName,
+            room_type: 'chat',
+            members: roomMembers,
+            needs_members_setup: roomMembers.length === 0,
+        };
+
+        function setMemberBadge(memberName) {
+            senderNameInput.value = memberName || '';
+        }
+
+        function setComposerLocked(isLocked, placeholderText = defaultPlaceholder) {
+            messageInput.disabled = isLocked;
+            messageInput.placeholder = placeholderText;
+            messageHint.textContent = isLocked ? lockedHint : defaultHint;
+        }
+
+        function showInlineError(element, message) {
+            element.textContent = message;
+            element.classList.add('show');
+        }
+
+        async function parseJsonResponse(response, fallbackMessage) {
+            const rawText = await response.text();
+
+            if (!rawText) {
+                return {
+                    success: false,
+                    error: fallbackMessage,
+                };
+            }
+
+            try {
+                const data = JSON.parse(rawText);
+                if (!response.ok && !data.error) {
+                    data.error = fallbackMessage;
+                }
+                return data;
+            } catch (error) {
+                return {
+                    success: false,
+                    error: fallbackMessage,
+                };
+            }
+        }
+
+        function buildEmojiGrid() {
+            emojiGrid.innerHTML = emojiChoices.map(emoji => `
+                <button type="button" class="emoji-chip" data-emoji="${emoji}">${emoji}</button>
+            `).join('');
+        }
+
+        messageInput.focus();
+
+        function resizeInput() {
+            messageInput.style.height = '0px';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 320) + 'px';
+        }
+
+        function scrollChatToBottom() {
+            if (chatScroll) {
+                chatScroll.scrollTop = chatScroll.scrollHeight;
+            }
+        }
+
+        function getMessageText(messageElement) {
+            const textElement = messageElement.querySelector('.message-text');
+            return textElement ? textElement.textContent.trim() : '';
+        }
+
+        function getPreviewText(text) {
+            return text.length > 140 ? text.slice(0, 140) + '...' : text;
+        }
+
+        function insertAtCursor(insertText) {
+            const start = messageInput.selectionStart ?? messageInput.value.length;
+            const end = messageInput.selectionEnd ?? messageInput.value.length;
+            const before = messageInput.value.slice(0, start);
+            const after = messageInput.value.slice(end);
+            messageInput.value = `${before}${insertText}${after}`;
+            const cursor = start + insertText.length;
+            messageInput.setSelectionRange(cursor, cursor);
+            resizeInput();
+        }
+
+        function setupMessageExpansions() {
+            document.querySelectorAll('.message').forEach(messageElement => {
+                const textElement = messageElement.querySelector('.message-text');
+                const existingToggle = messageElement.querySelector('.message-toggle');
+
+                if (!textElement) {
+                    return;
+                }
+
+                if (existingToggle) {
+                    existingToggle.remove();
+                }
+
+                textElement.classList.remove('collapsed');
+                const shouldCollapse = textElement.textContent.trim().length > 360 || textElement.scrollHeight > 220;
+
+                if (!shouldCollapse) {
+                    return;
+                }
+
+                textElement.classList.add('collapsed');
+                const toggleButton = document.createElement('button');
+                toggleButton.type = 'button';
+                toggleButton.className = 'message-toggle';
+                toggleButton.textContent = 'Load more';
+                toggleButton.addEventListener('click', () => {
+                    const expanded = toggleButton.dataset.expanded === 'true';
+                    toggleButton.dataset.expanded = expanded ? 'false' : 'true';
+                    textElement.classList.toggle('collapsed', expanded);
+                    toggleButton.textContent = expanded ? 'Load more' : 'Show less';
+                });
+                messageElement.appendChild(toggleButton);
+            });
+        }
+
+        function clearSelectedMessage() {
+            if (selectedMessage) {
+                selectedMessage.classList.remove('active');
+            }
+            selectedMessage = null;
+        }
+
+        function hideMessageMenu() {
+            messageMenu.classList.remove('active');
+            clearSelectedMessage();
+        }
+
+        function hideEmojiPanel() {
+            emojiPanel.classList.remove('active');
+        }
+
+        function closeIdentityModal() {
+            identityModal.classList.remove('active');
+        }
+
+        function redirectToChat(roomCode, memberName) {
+            window.location.href = `/board/?member=${encodeURIComponent(memberName)}`;
+        }
+
+        function showIdentityChoose(entry) {
+            pendingRoomEntry = entry;
+            identityTitle.textContent = `Who are you in ${entry.room_name || entry.code}?`;
+            identityCopy.textContent = 'Choose your name for this visit. The chat will ask again the next time you open it.';
+            identityChooseView.style.display = 'block';
+            identitySetupForm.style.display = 'none';
+            identityError.classList.remove('show');
+            identityMemberList.innerHTML = (entry.members || []).map(member => `
+                <button type="button" class="member-pick-btn" data-member-name="${member}">${member}</button>
+            `).join('');
+            identityModal.classList.add('active');
+        }
+
+        function showIdentitySetup(entry) {
+            pendingRoomEntry = entry;
+            identityTitle.textContent = `Add people for ${entry.room_name || entry.code}`;
+            identityCopy.textContent = 'This room needs a saved people list first. Add the names once, then choose who you are.';
+            identityChooseView.style.display = 'none';
+            identitySetupForm.style.display = 'block';
+            identityRoomCode.value = entry.code;
+            identityMembersInput.value = (entry.members || []).join(', ');
+            identityError.classList.remove('show');
+            identityModal.classList.add('active');
+            setTimeout(() => {
+                identityMembersInput.focus();
+            }, 100);
+        }
+
+        function handleRoomEntry(entry) {
+            if (entry.room_type === 'task') {
+                window.location.href = '/task-board/';
+                return;
+            }
+
+            setComposerLocked(true, 'Choose who you are to start chatting');
+
+            if (entry.needs_members_setup || !entry.members || entry.members.length === 0) {
+                showIdentitySetup(entry);
+                return;
+            }
+
+            showIdentityChoose(entry);
+        }
+
+        function initializeIdentity() {
+            setMemberBadge(currentMember || '');
+
+            if (currentMember) {
+                history.replaceState({}, '', '/board/');
+                setComposerLocked(false);
+                messageInput.focus();
+                return;
+            }
+
+            handleRoomEntry({
+                code: currentRoomCode,
+                room_name: currentRoomName,
+                room_type: 'chat',
+                members: roomMembers,
+                needs_members_setup: roomMembers.length === 0,
+            });
+        }
+
+        function setComposerMode(mode, messageElement) {
+            const messageId = messageElement.dataset.messageId;
+            const messageText = getMessageText(messageElement);
+
+            if (mode === 'reply') {
+                messageAction.value = 'create';
+                messageIdInput.value = '';
+                replyToIdInput.value = messageId;
+                composeLabel.textContent = 'REPLYING TO';
+                composePreview.textContent = getPreviewText(messageText);
+                composeState.classList.add('active');
+                messageInput.placeholder = 'Type reply here';
+                messageHint.textContent = 'Enter to send reply. Shift + Enter for a new line.';
+                messageInput.focus();
+                return;
+            }
+
+            if (messageElement.dataset.isOwn !== 'true') {
+                return;
+            }
+
+            messageAction.value = 'edit';
+            messageIdInput.value = messageId;
+            replyToIdInput.value = '';
+            composeLabel.textContent = 'EDITING MESSAGE';
+            composePreview.textContent = getPreviewText(messageText);
+            composeState.classList.add('active');
+            messageInput.value = messageText;
+            messageInput.placeholder = 'Edit message';
+            messageHint.textContent = 'Enter to save edit. Shift + Enter for a new line.';
+            resizeInput();
+            messageInput.focus();
+            messageInput.setSelectionRange(messageInput.value.length, messageInput.value.length);
+        }
+
+        function clearComposerMode() {
+            const wasEditing = messageAction.value === 'edit';
+            composeState.classList.remove('active');
+            messageAction.value = 'create';
+            messageIdInput.value = '';
+            replyToIdInput.value = '';
+            composePreview.textContent = '';
+            messageInput.placeholder = defaultPlaceholder;
+            messageHint.textContent = senderNameInput.value ? defaultHint : lockedHint;
+
+            if (wasEditing) {
+                messageInput.value = '';
+                resizeInput();
+            }
+        }
+
+        function positionMenu(clientX, clientY) {
+            const left = Math.min(clientX, window.innerWidth - menuWidth - menuPadding);
+            const top = Math.min(clientY, window.innerHeight - 120);
+            messageMenu.style.left = `${Math.max(menuPadding, left)}px`;
+            messageMenu.style.top = `${Math.max(menuPadding, top)}px`;
+        }
+
+        window.addEventListener('load', function () {
+            buildEmojiGrid();
+            resizeInput();
+            setupMessageExpansions();
+            initializeIdentity();
+            scrollChatToBottom();
+        });
+
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (senderNameInput.value && messageInput.value.trim()) {
+                    messageForm.submit();
+                }
+            }
+        });
+
+        messageInput.addEventListener('input', resizeInput);
+
+        messageForm.addEventListener('submit', (e) => {
+            if (!senderNameInput.value) {
+                e.preventDefault();
+                handleRoomEntry({
+                    code: currentRoomCode,
+                    room_name: currentRoomName,
+                    room_type: 'chat',
+                    members: roomMembers,
+                    needs_members_setup: roomMembers.length === 0,
+                });
+                return;
+            }
+
+            if (!messageInput.value.trim()) {
+                e.preventDefault();
+            }
+        });
+
+        clearComposerBtn.addEventListener('click', () => {
+            clearComposerMode();
+            if (!messageInput.disabled) {
+                messageInput.focus();
+            }
+        });
+
+        emojiToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            emojiPanel.classList.toggle('active');
+        });
+
+        emojiGrid.addEventListener('click', (e) => {
+            const button = e.target.closest('[data-emoji]');
+            if (!button || messageInput.disabled) {
+                return;
+            }
+
+            insertAtCursor(button.dataset.emoji);
+            hideEmojiPanel();
+            messageInput.focus();
+        });
+
+        if (messageList) {
+            messageList.addEventListener('contextmenu', (e) => {
+                const messageElement = e.target.closest('.message[data-message-id]');
+                if (!messageElement) {
+                    return;
+                }
+
+                e.preventDefault();
+                hideMessageMenu();
+                selectedMessage = messageElement;
+                selectedMessage.classList.add('active');
+                editMessageOption.style.display = messageElement.dataset.isOwn === 'true' ? 'block' : 'none';
+                positionMenu(e.clientX, e.clientY);
+                messageMenu.classList.add('active');
+            });
+        }
+
+        messageMenu.addEventListener('click', (e) => {
+            const actionButton = e.target.closest('button[data-menu-action]');
+            if (!actionButton || !selectedMessage) {
+                return;
+            }
+
+            const menuAction = actionButton.dataset.menuAction;
+            setComposerMode(menuAction, selectedMessage);
+            hideMessageMenu();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.context-menu')) {
+                hideMessageMenu();
+            }
+
+            if (!e.target.closest('.emoji-wrap')) {
+                hideEmojiPanel();
+            }
+        });
+
+        document.addEventListener('scroll', hideMessageMenu, true);
+        window.addEventListener('resize', () => {
+            hideMessageMenu();
+            hideEmojiPanel();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                hideMessageMenu();
+                hideEmojiPanel();
+                clearComposerMode();
+                switchModal.classList.remove('active');
+            }
+        });
+
+        switchBtn.addEventListener('click', () => {
+            switchModal.classList.add('active');
+            switchError.classList.remove('show');
+            newRoomCode.focus();
+        });
+
+        switchModal.addEventListener('click', (e) => {
+            if (e.target === switchModal) {
+                switchModal.classList.remove('active');
+                newRoomCode.value = '';
+                switchError.classList.remove('show');
+            }
+        });
+
+        identityModal.addEventListener('click', (e) => {
+            if (e.target === identityModal) {
+                closeIdentityModal();
+            }
+        });
+
+        switchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const code = newRoomCode.value.trim();
+            switchError.classList.remove('show');
+
+            if (code.length < 4) {
+                showInlineError(switchError, 'Code too short');
+                setTimeout(() => {
+                    switchError.classList.remove('show');
+                }, 2000);
+                return;
+            }
+
+            const formData = new FormData(switchForm);
+
+            try {
+                const response = await fetch('/validate/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await parseJsonResponse(
+                    response,
+                    'Unable to switch rooms right now. If you just updated the app, run migrate once and try again.'
+                );
+
+                if (data.success) {
+                    switchModal.classList.remove('active');
+                    newRoomCode.value = '';
+                    handleRoomEntry({
+                        code,
+                        room_name: data.room_name || code,
+                        room_type: data.room_type,
+                        members: data.members || [],
+                        needs_members_setup: data.needs_members_setup,
+                    });
+                } else {
+                    showInlineError(switchError, data.error || 'Room access failed');
+                    setTimeout(() => {
+                        switchError.classList.remove('show');
+                    }, 2000);
+                }
+            } catch (err) {
+                showInlineError(
+                    switchError,
+                    'Error switching rooms. If you just updated the app, run migrate once and try again.'
+                );
+            }
+        });
+
+        identityMemberList.addEventListener('click', (e) => {
+            const button = e.target.closest('[data-member-name]');
+            if (!button || !pendingRoomEntry) {
+                return;
+            }
+
+            redirectToChat(pendingRoomEntry.code, button.dataset.memberName);
+        });
+
+        identitySetupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            identityError.classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('room_code', identityRoomCode.value);
+            formData.append('room_members', identityMembersInput.value.trim());
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            try {
+                const response = await fetch('/update-room-members/', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await parseJsonResponse(
+                    response,
+                    'Unable to save people right now. If you just updated the app, run migrate once and try again.'
+                );
+
+                if (data.success) {
+                    showIdentityChoose({
+                        ...pendingRoomEntry,
+                        room_name: data.room_name || pendingRoomEntry.room_name,
+                        members: data.members || [],
+                        needs_members_setup: false,
+                    });
+                } else {
+                    showInlineError(identityError, data.error || 'Unable to save people');
+                }
+            } catch (error) {
+                showInlineError(
+                    identityError,
+                    'Error saving people. If you just updated the app, run migrate once and try again.'
+                );
+            }
+        });
+
+        identityCancelBtn.addEventListener('click', () => {
+            closeIdentityModal();
+        });
+
+        newRoomCode.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                switchForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>
