@@ -53,6 +53,54 @@ class Message(models.Model):
         return f"[{self.room_code}] {self.text[:50]}... ({self.created_at.strftime('%Y-%m-%d %H:%M')})"
 
 
+class RoomAsset(models.Model):
+    """Uploaded files per room with lightweight download tracking."""
+    room_code = models.CharField(max_length=50, db_index=True)
+    original_name = models.CharField(max_length=255)
+    stored_name = models.CharField(max_length=255)
+    relative_path = models.CharField(max_length=500)
+    uploaded_by_session_key = models.CharField(max_length=100, blank=True, db_index=True)
+    uploaded_by_member = models.CharField(max_length=100, blank=True)
+    size_bytes = models.BigIntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    last_downloaded_at = models.DateTimeField(null=True, blank=True)
+    download_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['-uploaded_at']
+        indexes = [
+            models.Index(fields=['room_code', '-uploaded_at']),
+            models.Index(fields=['room_code', '-last_downloaded_at']),
+        ]
+
+    def __str__(self):
+        return f"[{self.room_code}] {self.original_name}"
+
+
+class PushSubscription(models.Model):
+    """Browser push subscription per endpoint and room."""
+    room_code = models.CharField(max_length=50, db_index=True)
+    endpoint = models.TextField(unique=True)
+    p256dh_key = models.CharField(max_length=255)
+    auth_key = models.CharField(max_length=255)
+    session_key = models.CharField(max_length=100, blank=True, db_index=True)
+    member_name = models.CharField(max_length=100, blank=True)
+    user_agent = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    last_push_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+        indexes = [
+            models.Index(fields=['room_code', '-updated_at']),
+            models.Index(fields=['room_code', 'session_key']),
+        ]
+
+    def __str__(self):
+        return f"[{self.room_code}] {self.endpoint[:48]}"
+
+
 class Task(models.Model):
     """Tasks - permanent, never delete"""
     STATUS_CHOICES = (

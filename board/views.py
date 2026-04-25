@@ -1,17 +1,42 @@
-from django.shortcuts import render, redirect
-from django.http import JsonResponse
-from django.utils import timezone
-from django.urls import reverse
-from django.db import transaction
-from .models import Message, Room, RoomVisit, Task, TaskUpdate
+from pathlib import Path
+import base64
+import json
 import os
 import re
+import uuid
 from urllib.parse import quote
+
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
+from django.db import transaction
+from django.db.models import F
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.urls import reverse
+
+from .models import Message, PushSubscription, Room, RoomAsset, RoomVisit, Task, TaskUpdate
 from dotenv import load_dotenv
+
+try:
+    from cryptography.hazmat.primitives import serialization
+    from py_vapid import Vapid01
+    from pywebpush import WebPushException, webpush
+except Exception:
+    Vapid01 = None
+    webpush = None
+    WebPushException = Exception
+    serialization = None
 
 load_dotenv()
 
 MASTER_CODE = os.getenv('MASTER_CODE', '7777')
+UPLOAD_ROOT = Path(settings.BASE_DIR) / '.tmp' / 'room_uploads'
+MAX_ASSET_SIZE_BYTES = 100 * 1024 * 1024  # 100 MB
+PUSH_KEY_DIR = Path(settings.BASE_DIR) / '.tmp'
+PUSH_PRIVATE_KEY_FILE = PUSH_KEY_DIR / 'vapid_private.pem'
+PUSH_PUBLIC_KEY_FILE = PUSH_KEY_DIR / 'vapid_public.pem'
+PUSH_SUBJECT = os.getenv('VAPID_SUBJECT', 'mailto:workspace@local.dev')
 
 
 def parse_member_names(raw_members):
@@ -34,6 +59,182 @@ def parse_member_names(raw_members):
     return members[:20]
 
 
+def ensure_vapid_keypair():
+    """Ensure local VAPID PEM keys exist and return them."""
+    if Vapid01 is None or serialization is None:
+        return None, None
+
+    PUSH_KEY_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not PUSH_PRIVATE_KEY_FILE.exists() or not PUSH_PUBLIC_KEY_FILE.exists():
+        vapid = Vapid01()
+        vapid.generate_keys()
+        vapid.save_key(str(PUSH_PRIVATE_KEY_FILE))
+        vapid.save_public_key(str(PUSH_PUBLIC_KEY_FILE))
+
+    private_pem = PUSH_PRIVATE_KEY_FILE.read_text(encoding='utf-8')
+    public_pem = PUSH_PUBLIC_KEY_FILE.read_bytes()
+    return private_pem, public_pem
+
+
+def build_application_server_key(public_pem):
+    """Convert PEM public key to browser applicationServerKey (base64url)."""
+    if serialization is None:
+        return ''
+
+    public_key = serialization.load_pem_public_key(public_pem)
+    raw_key = public_key.public_bytes(
+        encoding=serialization.Encoding.X962,
+        format=serialization.PublicFormat.UncompressedPoint,
+    )
+    return base64.urlsafe_b64encode(raw_key).decode('ascii').rstrip('=')
+
+
+def get_push_config():
+    """Load push config with generated local VAPID keys."""
+    if webpush is None or Vapid01 is None or serialization is None:
+        return {
+            'enabled': False,
+            'error': 'Push dependencies unavailable',
+        }
+
+    private_pem, public_pem = ensure_vapid_keypair()
+    if not private_pem or not public_pem:
+        return {
+            'enabled': False,
+            'error': 'Unable to prepare VAPID keys',
+        }
+
+    return {
+        'enabled': True,
+        'private_key': private_pem,
+        'public_key': build_application_server_key(public_pem),
+        'claims': {'sub': PUSH_SUBJECT},
+    }
+
+
+def clean_room_code(room_code):
+    """Normalize room code for disk folder use."""
+    return re.sub(r'[^A-Za-z0-9._-]+', '_', room_code or '').strip('_') or 'room'
+
+
+def get_upload_storage(room_code):
+    """Build/create per-room storage path."""
+    room_folder = UPLOAD_ROOT / clean_room_code(room_code)
+    room_folder.mkdir(parents=True, exist_ok=True)
+    return FileSystemStorage(location=str(room_folder))
+
+
+def resolve_asset_path(relative_path):
+    """Resolve an asset path and keep it inside upload root."""
+    root_path = UPLOAD_ROOT.resolve()
+    target_path = (root_path / relative_path).resolve()
+
+    if root_path not in target_path.parents and target_path != root_path:
+        raise Http404('Invalid file path')
+
+    return target_path
+
+
+def serialize_asset(asset):
+    return {
+        'id': asset.id,
+        'name': asset.original_name,
+        'size_bytes': asset.size_bytes,
+        'uploaded_at': asset.uploaded_at.isoformat(),
+        'last_downloaded_at': asset.last_downloaded_at.isoformat() if asset.last_downloaded_at else None,
+        'download_count': asset.download_count,
+        'download_url': reverse('download_asset', args=[asset.id]),
+        'is_zip': asset.original_name.lower().endswith('.zip'),
+    }
+
+
+def serialize_chat_message(message, current_member):
+    is_own_message = bool(current_member) and message.sender_name == current_member
+    sender_label = 'YOU' if is_own_message else (message.sender_name or 'UNKNOWN')
+    reply_data = None
+
+    if message.reply_to:
+        if current_member and message.reply_to.sender_name == current_member:
+            reply_sender_label = 'YOU'
+        else:
+            reply_sender_label = message.reply_to.sender_name or 'UNKNOWN'
+
+        reply_data = {
+            'sender_label': reply_sender_label,
+            'text': message.reply_to.text,
+        }
+
+    return {
+        'id': message.id,
+        'sender_label': sender_label,
+        'text': message.text,
+        'created_at': message.created_at.isoformat(),
+        'edited': bool(message.edited_at),
+        'is_own_message': is_own_message,
+        'reply_to': reply_data,
+    }
+
+
+def parse_json_body(request):
+    """Parse JSON request body safely."""
+    try:
+        return json.loads((request.body or b'{}').decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return {}
+
+
+def build_push_payload(room, message):
+    sender = message.sender_name or 'Unknown'
+    preview = (message.text or '').strip()
+    if len(preview) > 120:
+        preview = preview[:120] + '...'
+
+    return {
+        'title': room.name or 'New message',
+        'body': f"{sender}: {preview}" if preview else f"{sender} sent a message",
+        'room_code': room.code,
+        'url': '/board/',
+        'message_id': message.id,
+    }
+
+
+def send_push_for_message(room, message, sender_session_key):
+    """Send web push notifications to room subscribers except sender session."""
+    push_config = get_push_config()
+    if not push_config.get('enabled'):
+        return
+
+    subscriptions = PushSubscription.objects.filter(room_code=room.code)
+    if sender_session_key:
+        subscriptions = subscriptions.exclude(session_key=sender_session_key)
+
+    payload = json.dumps(build_push_payload(room, message))
+    now = timezone.now()
+
+    for subscription in subscriptions:
+        try:
+            webpush(
+                subscription_info={
+                    'endpoint': subscription.endpoint,
+                    'keys': {
+                        'p256dh': subscription.p256dh_key,
+                        'auth': subscription.auth_key,
+                    },
+                },
+                data=payload,
+                vapid_private_key=push_config['private_key'],
+                vapid_claims=push_config['claims'],
+                ttl=45,
+            )
+            subscription.last_push_at = now
+            subscription.save(update_fields=['last_push_at', 'updated_at'])
+        except WebPushException as exc:
+            status_code = getattr(getattr(exc, 'response', None), 'status_code', None)
+            if status_code in {404, 410}:
+                subscription.delete()
+
+
 def get_selected_member(request, room):
     """Get the selected member for this room from the current request only."""
     selected_member = request.GET.get('member', '').strip()
@@ -47,6 +248,91 @@ def get_selected_member(request, room):
 def landing(request):
     """UPSC educational article landing page"""
     return render(request, 'board/landing.html')
+
+
+def service_worker(request):
+    """Serve service worker at root scope."""
+    response = render(request, 'board/sw.js', content_type='application/javascript')
+    response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return response
+
+
+def push_public_key(request):
+    """Expose applicationServerKey for browser push subscription."""
+    push_config = get_push_config()
+    if not push_config.get('enabled'):
+        return JsonResponse({
+            'success': False,
+            'error': push_config.get('error', 'Push is not configured'),
+        })
+
+    return JsonResponse({
+        'success': True,
+        'public_key': push_config['public_key'],
+    })
+
+
+def push_subscribe(request):
+    """Store/refresh a browser push subscription for the active room."""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Invalid request method'}, status=405)
+
+    if not request.session.get('authenticated'):
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=403)
+
+    payload = parse_json_body(request)
+    subscription = payload.get('subscription') or {}
+    keys = subscription.get('keys') or {}
+
+    endpoint = subscription.get('endpoint', '').strip()
+    p256dh_key = keys.get('p256dh', '').strip()
+    auth_key = keys.get('auth', '').strip()
+    room_code = (payload.get('room_code') or request.session.get('room_code') or '').strip()
+    member_name = (payload.get('member_name') or '').strip()[:100]
+
+    if not endpoint or not p256dh_key or not auth_key:
+        return JsonResponse({'success': False, 'error': 'Invalid subscription payload'}, status=400)
+
+    if not room_code:
+        return JsonResponse({'success': False, 'error': 'Room missing'}, status=400)
+
+    if not request.session.session_key:
+        request.session.create()
+
+    PushSubscription.objects.update_or_create(
+        endpoint=endpoint,
+        defaults={
+            'room_code': room_code,
+            'p256dh_key': p256dh_key,
+            'auth_key': auth_key,
+            'session_key': request.session.session_key or '',
+            'member_name': member_name,
+            'user_agent': (request.META.get('HTTP_USER_AGENT', '') or '')[:255],
+        }
+    )
+
+    return JsonResponse({'success': True})
+
+
+def push_unsubscribe(request):
+    """Remove browser push subscription."""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Invalid request method'}, status=405)
+
+    if not request.session.get('authenticated'):
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=403)
+
+    payload = parse_json_body(request)
+    endpoint = (payload.get('endpoint') or '').strip()
+
+    if endpoint:
+        PushSubscription.objects.filter(endpoint=endpoint).delete()
+    else:
+        session_key = request.session.session_key or ''
+        room_code = request.session.get('room_code', '')
+        PushSubscription.objects.filter(session_key=session_key, room_code=room_code).delete()
+
+    return JsonResponse({'success': True})
 
 
 def get_room_list(request):
@@ -233,12 +519,20 @@ def update_room_code(request):
     if request.method == 'POST':
         old_code = request.POST.get('old_code', '').strip()
         new_code = request.POST.get('new_code', '').strip()
+        master = request.POST.get('master', '').strip()
 
         if not old_code or not new_code:
             return JsonResponse({'success': False, 'error': 'Missing room code'})
 
         if len(new_code) < 4:
             return JsonResponse({'success': False, 'error': 'New code must be at least 4 characters'})
+
+        if master != MASTER_CODE:
+            return JsonResponse({
+                'success': False,
+                'error': 'Master code required to change room code',
+                'need_master': True
+            })
 
         if old_code == new_code:
             return JsonResponse({'success': True, 'new_code': new_code})
@@ -252,6 +546,7 @@ def update_room_code(request):
                 Message.objects.filter(room_code=old_code).update(room_code=new_code)
                 Task.objects.filter(room_code=old_code).update(room_code=new_code)
                 RoomVisit.objects.filter(room_code=old_code).update(room_code=new_code)
+                PushSubscription.objects.filter(room_code=old_code).update(room_code=new_code)
                 room.code = new_code
                 room.save(update_fields=['code'])
 
@@ -279,6 +574,7 @@ def delete_room(request):
                 Message.objects.filter(room_code=room_code).delete()
                 RoomVisit.objects.filter(room_code=room_code).delete()
                 Task.objects.filter(room_code=room_code).delete()
+                PushSubscription.objects.filter(room_code=room_code).delete()
                 room.delete()
 
             if request.session.get('room_code') == room_code:
@@ -291,6 +587,163 @@ def delete_room(request):
             return JsonResponse({'success': False, 'error': 'Room not found'})
 
     return JsonResponse({'success': False})
+
+
+def asset_list(request):
+    """Return uploaded files and recent downloads for the current room."""
+    if not request.session.get('authenticated'):
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=403)
+
+    room_code = request.session.get('room_code')
+    if not room_code:
+        return JsonResponse({'success': False, 'error': 'Room missing'}, status=400)
+
+    assets = RoomAsset.objects.filter(room_code=room_code).order_by('-uploaded_at')[:20]
+    recent_downloads = RoomAsset.objects.filter(
+        room_code=room_code,
+        last_downloaded_at__isnull=False
+    ).order_by('-last_downloaded_at')[:8]
+    recent_archives = RoomAsset.objects.filter(
+        room_code=room_code,
+        last_downloaded_at__isnull=False,
+        original_name__iendswith='.zip'
+    ).order_by('-last_downloaded_at', '-uploaded_at')[:8]
+
+    return JsonResponse({
+        'success': True,
+        'assets': [serialize_asset(asset) for asset in assets],
+        'recent_downloads': [serialize_asset(asset) for asset in recent_downloads],
+        'recent_archives': [serialize_asset(asset) for asset in recent_archives],
+    })
+
+
+def upload_asset(request):
+    """Upload a file for the active room."""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Invalid request method'}, status=405)
+
+    if not request.session.get('authenticated'):
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=403)
+
+    room_code = request.session.get('room_code')
+    if not room_code:
+        return JsonResponse({'success': False, 'error': 'Room missing'}, status=400)
+
+    uploaded_file = request.FILES.get('asset_file')
+    if not uploaded_file:
+        return JsonResponse({'success': False, 'error': 'Choose a file first'}, status=400)
+
+    if uploaded_file.size > MAX_ASSET_SIZE_BYTES:
+        return JsonResponse({
+            'success': False,
+            'error': 'File too large (max 100 MB)',
+        }, status=400)
+
+    original_name = Path(uploaded_file.name).name[:255]
+    suffix = Path(original_name).suffix[:20]
+    stored_name = f"{uuid.uuid4().hex}{suffix}"
+    room_folder = clean_room_code(room_code)
+    storage = get_upload_storage(room_code)
+    saved_name = storage.save(stored_name, uploaded_file)
+    relative_path = str(Path(room_folder) / saved_name).replace('\\', '/')
+
+    if not request.session.session_key:
+        request.session.create()
+
+    asset = RoomAsset.objects.create(
+        room_code=room_code,
+        original_name=original_name,
+        stored_name=saved_name,
+        relative_path=relative_path,
+        uploaded_by_session_key=request.session.session_key or '',
+        uploaded_by_member=request.POST.get('sender_name', '').strip()[:100],
+        size_bytes=uploaded_file.size,
+    )
+
+    return JsonResponse({
+        'success': True,
+        'asset': serialize_asset(asset),
+    })
+
+
+def download_asset(request, asset_id):
+    """Download a stored room asset and mark it as recently downloaded."""
+    if not request.session.get('authenticated'):
+        raise Http404('Not authenticated')
+
+    room_code = request.session.get('room_code')
+    if not room_code:
+        raise Http404('Room missing')
+
+    try:
+        asset = RoomAsset.objects.get(id=asset_id, room_code=room_code)
+    except RoomAsset.DoesNotExist as exc:
+        raise Http404('File not found') from exc
+
+    absolute_path = resolve_asset_path(asset.relative_path)
+    if not absolute_path.exists() or not absolute_path.is_file():
+        raise Http404('File not found')
+
+    RoomAsset.objects.filter(id=asset.id).update(
+        last_downloaded_at=timezone.now(),
+        download_count=F('download_count') + 1
+    )
+
+    return FileResponse(
+        open(absolute_path, 'rb'),
+        as_attachment=True,
+        filename=asset.original_name,
+    )
+
+
+def message_updates(request):
+    """Return new messages for the active room after a given id."""
+    if not request.session.get('authenticated'):
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=403)
+
+    room_code = request.session.get('room_code')
+    room_type = request.session.get('room_type', 'chat')
+
+    if not room_code or room_type != 'chat':
+        return JsonResponse({'success': False, 'error': 'Room unavailable'}, status=400)
+
+    try:
+        room = Room.objects.get(code=room_code)
+    except Room.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Room not found'}, status=404)
+
+    current_member = request.GET.get('member', '').strip()
+    if current_member not in room.members:
+        current_member = ''
+
+    try:
+        after_id = int(request.GET.get('after_id', '0'))
+    except (TypeError, ValueError):
+        after_id = 0
+
+    after_id = max(after_id, 0)
+
+    from datetime import timedelta
+    last_24_hours = timezone.now() - timedelta(hours=24)
+
+    base_queryset = Message.objects.select_related('reply_to').filter(
+        room_code=room_code,
+        created_at__gte=last_24_hours
+    ).order_by('id')
+
+    updates_queryset = base_queryset
+    if after_id:
+        updates_queryset = updates_queryset.filter(id__gt=after_id)
+
+    updates = list(updates_queryset[:120])
+    latest = base_queryset.order_by('-id').first()
+    latest_id = latest.id if latest else after_id
+
+    return JsonResponse({
+        'success': True,
+        'latest_id': latest_id,
+        'messages': [serialize_chat_message(message, current_member) for message in updates],
+    })
 
 
 def board(request):
@@ -327,6 +780,7 @@ def board(request):
         selected_member = request.POST.get('sender_name', '').strip() or current_member
 
         if text and selected_member in room.members:
+            created_message = None
             if action == 'edit' and message_id:
                 try:
                     message = Message.objects.get(
@@ -347,13 +801,16 @@ def board(request):
                         room_code=room_code
                     ).first()
 
-                Message.objects.create(
+                created_message = Message.objects.create(
                     room_code=room_code,
                     sender_session_key=current_session_key,
                     sender_name=selected_member,
                     text=text,
                     reply_to=reply_to
                 )
+
+            if created_message:
+                send_push_for_message(room, created_message, current_session_key)
 
             redirect_member = selected_member if selected_member in room.members else ''
             if redirect_member:
@@ -375,6 +832,21 @@ def board(request):
                 message.reply_sender_label = 'YOU'
             else:
                 message.reply_sender_label = message.reply_to.sender_name or 'UNKNOWN'
+
+    recent_assets = list(RoomAsset.objects.filter(room_code=room_code).order_by('-uploaded_at')[:20])
+    recent_downloads = list(
+        RoomAsset.objects.filter(
+            room_code=room_code,
+            last_downloaded_at__isnull=False
+        ).order_by('-last_downloaded_at')[:8]
+    )
+    recent_archives = list(
+        RoomAsset.objects.filter(
+            room_code=room_code,
+            last_downloaded_at__isnull=False,
+            original_name__iendswith='.zip'
+        ).order_by('-last_downloaded_at', '-uploaded_at')[:8]
+    )
     
     RoomVisit.objects.update_or_create(
         room_code=room_code,
@@ -390,6 +862,9 @@ def board(request):
         'current_member': current_member,
         'needs_member_choice': bool(room.members and not current_member),
         'needs_member_setup': room.room_type == 'chat' and not room.members,
+        'recent_assets': recent_assets,
+        'recent_downloads': recent_downloads,
+        'recent_archives': recent_archives,
     }
     return render(request, 'board/board.html', context)
 
@@ -429,7 +904,6 @@ def task_board(request):
         return render(request, 'board/task_board.html', context)
     except Exception as e:
         # Return error message for debugging
-        from django.http import HttpResponse
         return HttpResponse(f"Error: {str(e)}", status=500)
 
 
@@ -528,5 +1002,8 @@ def check_new_messages(request):
 
 def logout_view(request):
     """Clear session and redirect to landing"""
+    session_key = request.session.session_key
+    if session_key:
+        PushSubscription.objects.filter(session_key=session_key).delete()
     request.session.flush()
     return redirect('landing')

@@ -1130,6 +1130,10 @@
                     <label>New Room Code (min 4 characters)</label>
                     <input type="text" id="newCodeInput" placeholder="Enter new code" minlength="4" autocomplete="off">
                 </div>
+                <div class="form-group">
+                    <label>Master Code (required)</label>
+                    <input type="password" id="changeCodeMasterInput" placeholder="Enter master code" autocomplete="off">
+                </div>
                 <div class="error-msg" id="changeCodeError"></div>
                 <button type="submit" class="btn-primary">Save New Code</button>
                 <button type="button" class="btn-secondary" id="changeCodeCancelBtn">Cancel</button>
@@ -1162,6 +1166,7 @@
         const changeCodeModal = document.getElementById('changeCodeModal');
         const changeCodeForm = document.getElementById('changeCodeForm');
         const newCodeInput = document.getElementById('newCodeInput');
+        const changeCodeMasterInput = document.getElementById('changeCodeMasterInput');
         const changeCodeError = document.getElementById('changeCodeError');
         const changeCodeCancelBtn = document.getElementById('changeCodeCancelBtn');
 
@@ -1332,6 +1337,7 @@
         function openChangeCodeModal(oldCode) {
             pendingChangeCode = oldCode;
             newCodeInput.value = '';
+            changeCodeMasterInput.value = '';
             changeCodeError.classList.remove('show');
             changeCodeModal.classList.add('active');
             setTimeout(() => newCodeInput.focus(), 100);
@@ -1354,10 +1360,16 @@
             if (!pendingChangeCode) return;
 
             const newCode = newCodeInput.value.trim();
+            const masterCode = changeCodeMasterInput.value.trim();
             changeCodeError.classList.remove('show');
 
             if (newCode.length < 4) {
                 showFormError(changeCodeError, 'New code must be at least 4 characters');
+                return;
+            }
+
+            if (!masterCode) {
+                showFormError(changeCodeError, 'Master code is required');
                 return;
             }
 
@@ -1370,6 +1382,7 @@
             const formData = new FormData();
             formData.append('old_code', pendingChangeCode);
             formData.append('new_code', newCode);
+            formData.append('master', masterCode);
             formData.append('csrfmiddlewaretoken', getCsrf());
 
             const response = await fetch('/update-room-code/', { method: 'POST', body: formData });

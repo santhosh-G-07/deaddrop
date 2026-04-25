@@ -7,18 +7,18 @@
     <title>Workspace</title>
     <style>
         :root {
-            --app-bg: #f3f3f3;
-            --panel-bg: #ffffff;
-            --panel-muted: #fafafa;
-            --panel-soft: #f8f8f8;
-            --border: #e5e7eb;
-            --border-strong: #d4d4d8;
-            --text: #1f2937;
-            --text-soft: #6b7280;
-            --accent: #2563eb;
-            --accent-soft: #dbeafe;
-            --other-soft: #eef2f7;
-            --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+            --app-bg: #151515;
+            --panel-bg: #1e1e1e;
+            --panel-muted: #202124;
+            --panel-soft: #181818;
+            --border: #2f2f2f;
+            --border-strong: #3f3f46;
+            --text: #d4d4d4;
+            --text-soft: #9ca3af;
+            --accent: #0e639c;
+            --accent-soft: #133a52;
+            --other-soft: #262626;
+            --shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
         }
 
         * {
@@ -112,6 +112,49 @@
         .window-btn:hover,
         .toolbar-btn:hover {
             background: #f3f4f6;
+        }
+
+        .menu-dropdown {
+            position: relative;
+        }
+
+        .menu-trigger {
+            cursor: pointer;
+        }
+
+        .menu-dropdown-panel {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 210px;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.2);
+            display: none;
+            z-index: 1500;
+        }
+
+        .menu-dropdown-panel.active {
+            display: grid;
+            gap: 2px;
+        }
+
+        .menu-dropdown-item {
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #1f2937;
+            text-align: left;
+            padding: 9px 10px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .menu-dropdown-item:hover {
+            background: #eef4ff;
         }
 
         .titlebar-center {
@@ -929,6 +972,516 @@
             background: #1d4ed8;
         }
 
+        .titlebar {
+            background: #1b1b1b;
+            border-bottom-color: var(--border);
+        }
+
+        .menu-item {
+            color: #c7c7c7;
+        }
+
+        .menu-dropdown-panel {
+            border-color: #3b3b3b;
+            background: #202124;
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.46);
+        }
+
+        .menu-dropdown-item {
+            color: #d4d4d4;
+        }
+
+        .menu-dropdown-item:hover {
+            background: #2d2d30;
+        }
+
+        .menu-item:hover,
+        .window-btn:hover,
+        .toolbar-btn:hover {
+            background: #2a2d2e;
+        }
+
+        .workspace-pill {
+            border-color: #3b3b3b;
+            background: #111111;
+            color: #9ca3af;
+        }
+
+        .status-chip {
+            border-color: #3b3b3b;
+            background: #111111;
+            color: #c7c7c7;
+        }
+
+        .window-btn {
+            color: #9ca3af;
+        }
+
+        .activity-item {
+            background: #202124;
+            border-color: #2f2f2f;
+            color: #8b949e;
+        }
+
+        .activity-item.active {
+            color: #4fc1ff;
+            border-color: #1a6fa5;
+            background: #0f2533;
+        }
+
+        .explorer-pane,
+        .assistant-pane {
+            background: #1d1f21;
+        }
+
+        .pane-header {
+            color: #9ca3af;
+        }
+
+        .file-tree li {
+            color: #c9d1d9;
+        }
+
+        .file-tree li.file {
+            color: #9ca3af;
+        }
+
+        .file-tree li.active {
+            background: #233040;
+            color: #7cc7ff;
+        }
+
+        .editor-stack {
+            background: #1e1e1e;
+        }
+
+        .editor-tabs {
+            background: #181818;
+        }
+
+        .editor-tab {
+            color: #9ca3af;
+        }
+
+        .editor-tab.active {
+            background: #1e1e1e;
+            color: #e5e7eb;
+            border-color: #2f2f2f;
+            border-bottom-color: #1e1e1e;
+        }
+
+        .editor-pane {
+            background: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 72px 100%, 100% 32px;
+            background-color: #1e1e1e;
+        }
+
+        .editor-toolbar {
+            background: rgba(30, 30, 30, 0.92);
+        }
+
+        .breadcrumbs {
+            color: #9ca3af;
+        }
+
+        .toolbar-btn {
+            border-color: #3a3a3a;
+            background: #252526;
+            color: #d4d4d4;
+        }
+
+        .toolbar-btn:hover {
+            border-color: #4b5563;
+            background: #2d2d30;
+        }
+
+        .chat-surface {
+            background: transparent;
+        }
+
+        .message {
+            border-color: #353535;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+        }
+
+        .message.other-message {
+            background: #252526;
+            border-color: #3a3d41;
+        }
+
+        .message.own-message {
+            background: #16384f;
+            border-color: #1d5071;
+        }
+
+        .message.active {
+            border-color: #4aa7d7;
+            box-shadow: 0 14px 30px rgba(14, 99, 156, 0.36);
+        }
+
+        .message-sender {
+            color: #8cc8ff;
+        }
+
+        .message-time {
+            color: #a5b4c3;
+        }
+
+        .message-reply {
+            background: rgba(17, 24, 39, 0.72);
+            border-left-color: #4aa7d7;
+        }
+
+        .message-reply-label,
+        .message-reply-sender {
+            color: #93a2b6;
+        }
+
+        .message-reply-text {
+            color: #d1d5db;
+        }
+
+        .message-text {
+            color: #f3f4f6;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .empty-state {
+            border-color: #4b5563;
+            background: rgba(17, 24, 39, 0.68);
+        }
+
+        .empty-state h3 {
+            color: #f3f4f6;
+        }
+
+        .composer-panel {
+            border-color: #3b3b3b;
+            background: rgba(30, 30, 30, 0.95);
+        }
+
+        .compose-state {
+            border-color: #3a3a3a;
+            background: #1f2937;
+        }
+
+        .compose-label {
+            color: #9ca3af;
+        }
+
+        .compose-preview {
+            color: #d1d5db;
+        }
+
+        .compose-cancel {
+            border-color: #3b3b3b;
+            background: #252526;
+            color: #c7c7c7;
+        }
+
+        .compose-cancel:hover {
+            background: #2d2d30;
+        }
+
+        textarea {
+            color: #f3f4f6;
+        }
+
+        textarea::placeholder {
+            color: #7f8793;
+        }
+
+        .hint {
+            color: #9ca3af;
+        }
+
+        .emoji-btn {
+            border-color: #3b3b3b;
+            background: #252526;
+            color: #d4d4d4;
+        }
+
+        .emoji-btn:hover {
+            background: #2d2d30;
+        }
+
+        .emoji-panel {
+            border-color: #3b3b3b;
+            background: #1f1f1f;
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52);
+        }
+
+        .emoji-chip {
+            border-color: #3b3b3b;
+            background: #252526;
+            color: #f3f4f6;
+        }
+
+        .emoji-chip:hover {
+            background: #16384f;
+            border-color: #2b6f99;
+        }
+
+        .terminal-pane {
+            background: #161616;
+        }
+
+        .terminal-tabs {
+            background: #111111;
+        }
+
+        .terminal-tab {
+            color: #9ca3af;
+        }
+
+        .terminal-tab.active {
+            background: #1f1f1f;
+            border-color: #3b3b3b;
+            color: #f3f4f6;
+        }
+
+        .terminal-body {
+            background: #0d1117;
+            color: #d4d4d4;
+        }
+
+        .terminal-line.muted {
+            color: #8b949e;
+        }
+
+        .assistant-tabs {
+            background: #181818;
+        }
+
+        .assistant-tab {
+            color: #9ca3af;
+        }
+
+        .assistant-tab.active {
+            background: #16384f;
+            color: #8cc8ff;
+        }
+
+        .assistant-card {
+            background: #202124;
+            border-color: #2f2f2f;
+            box-shadow: none;
+        }
+
+        .assistant-label {
+            color: #9ca3af;
+        }
+
+        .assistant-card p,
+        .assistant-card li {
+            color: #d4d4d4;
+        }
+
+        .context-menu {
+            background: #202124;
+            border-color: #3b3b3b;
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.46);
+        }
+
+        .context-menu button {
+            color: #d4d4d4;
+        }
+
+        .context-menu button:hover {
+            background: #2d2d30;
+        }
+
+        .modal {
+            background: rgba(0, 0, 0, 0.62);
+        }
+
+        .modal-content {
+            background: #202124;
+            border-color: #32363b;
+            box-shadow: 0 24px 44px rgba(0, 0, 0, 0.52);
+        }
+
+        .modal-title {
+            color: #f3f4f6;
+        }
+
+        .modal input {
+            border-bottom-color: #3b3b3b;
+            background: transparent;
+            color: #f3f4f6;
+        }
+
+        .modal input::placeholder {
+            color: #8b949e;
+        }
+
+        .modal textarea {
+            border-color: #3b3b3b;
+            background: #151515;
+            color: #f3f4f6;
+        }
+
+        .modal textarea::placeholder {
+            color: #8b949e;
+        }
+
+        .member-pick-btn {
+            border-color: #3b3b3b;
+            background: #252526;
+            color: #f3f4f6;
+        }
+
+        .member-pick-btn:hover {
+            background: #16384f;
+            border-color: #2b6f99;
+        }
+
+        .modal-copy,
+        .member-help {
+            color: #a5b4c3;
+        }
+
+        .modal-btn {
+            border-color: #3b3b3b;
+            background: #252526;
+            color: #d4d4d4;
+        }
+
+        .modal-btn:hover {
+            background: #2d2d30;
+        }
+
+        .asset-form {
+            margin-bottom: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .asset-input-wrap {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .asset-input-wrap .modal-btn {
+            flex: 0 0 auto;
+            padding: 8px 14px;
+        }
+
+        .asset-file-input {
+            max-width: 100%;
+            color: #d4d4d4;
+        }
+
+        .asset-note {
+            color: #8b949e;
+            font-size: 12px;
+        }
+
+        .asset-panels {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .asset-panel {
+            border: 1px solid #32363b;
+            border-radius: 12px;
+            padding: 12px;
+            background: #161616;
+            min-height: 120px;
+        }
+
+        .asset-panel h4 {
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+
+        .asset-list {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .asset-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid #2b2f33;
+            border-radius: 10px;
+            padding: 8px 10px;
+            background: #1d1f21;
+        }
+
+        .asset-name {
+            color: #f3f4f6;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .asset-meta {
+            color: #8b949e;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .asset-download {
+            border: 1px solid #3b3b3b;
+            border-radius: 8px;
+            padding: 5px 8px;
+            color: #c7c7c7;
+            text-decoration: none;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .asset-download:hover {
+            border-color: #2b6f99;
+            color: #8cc8ff;
+            background: #16384f;
+        }
+
+        .asset-empty {
+            color: #8b949e;
+            font-size: 12px;
+        }
+
+        .live-toast {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            max-width: min(420px, calc(100vw - 32px));
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #3b3b3b;
+            background: #202124;
+            color: #f3f4f6;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4);
+            display: none;
+            z-index: 2000;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .live-toast.show {
+            display: block;
+        }
+
+        @media (max-width: 720px) {
+            .asset-panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 1280px) {
             .workspace-grid {
                 grid-template-columns: 54px 230px minmax(0, 1fr) 300px;
@@ -990,11 +1543,17 @@
                     <button type="button" class="menu-item">Go</button>
                     <button type="button" class="menu-item">Run</button>
                     <button type="button" class="menu-item">Terminal</button>
-                    <button type="button" class="menu-item">Help</button>
+                    <div class="menu-dropdown">
+                        <button type="button" class="menu-item menu-trigger" id="helpMenuBtn">Help</button>
+                        <div class="menu-dropdown-panel" id="helpMenuPanel">
+                            <button type="button" class="menu-dropdown-item" id="helpVaultAction">Vault</button>
+                            <button type="button" class="menu-dropdown-item" id="helpNotificationAction">Notifications: Off</button>
+                        </div>
+                    </div>
                 </nav>
             </div>
             <div class="titlebar-center">
-                <div class="workspace-pill">deaddrop-main</div>
+                <div class="workspace-pill">workspace-main</div>
             </div>
             <div class="titlebar-right">
                 <div class="status-chip">1</div>
@@ -1022,12 +1581,12 @@
                     <span class="pane-action">...</span>
                 </div>
                 <div class="tree-scroll">
-                    <div class="tree-root">DEADDROP-MAIN</div>
+                    <div class="tree-root">WORKSPACE-MAIN</div>
                     <ul class="file-tree">
                         <li class="folder">.tmp</li>
                         <li class="folder">.venv</li>
                         <li class="folder">board</li>
-                        <li class="folder">deaddrop</li>
+                        <li class="folder">app-core</li>
                         <li class="file">.env.example</li>
                         <li class="file">.gitignore</li>
                         <li class="file">ALL_FIXES_APPLIED.md</li>
@@ -1129,9 +1688,9 @@
                         <button type="button" class="terminal-tab active">TERMINAL</button>
                     </div>
                     <div class="terminal-body">
-                        <div class="terminal-line muted">(base) PS C:\Users\Senthil\Downloads\deaddrop-main\deaddrop-main&gt; .\.venv\Scripts\python.exe manage.py runserver</div>
+                        <div class="terminal-line muted">(base) PS C:\Users\Senthil\Downloads\workspace-main&gt; .\.venv\Scripts\python.exe manage.py runserver</div>
                         <div class="terminal-line">Watching for file changes with StatReloader</div>
-                        <div class="terminal-line">Django version 5.0.1, using settings 'deaddrop.settings'</div>
+                        <div class="terminal-line">Django version 5.0.1, using settings 'workspace.settings'</div>
                         <div class="terminal-line">Starting development server at http://127.0.0.1:8000/</div>
                         <div class="terminal-line muted">Current room: {{ room_name }}</div>
                     </div>
@@ -1183,6 +1742,71 @@
         </div>
     </div>
 
+    <div class="modal" id="assetModal">
+        <div class="modal-content">
+            <div class="modal-title">Vault Files</div>
+            <div class="modal-copy">Upload files for this room and quickly pull recent downloads when needed.</div>
+            <form id="assetForm" class="asset-form" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="asset-input-wrap">
+                    <input type="file" id="assetFileInput" name="asset_file" class="asset-file-input">
+                    <button type="submit" class="modal-btn primary" id="assetUploadBtn">Upload</button>
+                </div>
+                <div class="asset-note">Allowed: any file type. Max size: 100 MB.</div>
+                <div class="error" id="assetError"></div>
+            </form>
+            <div class="asset-panels">
+                <section class="asset-panel">
+                    <h4>Recent Files</h4>
+                    <ul class="asset-list" id="assetList">
+                        {% for asset in recent_assets %}
+                        <li class="asset-row">
+                            <div>
+                                <div class="asset-name">{{ asset.original_name }}</div>
+                                <div class="asset-meta">{{ asset.uploaded_at|localtime|date:"M d, h:i A" }}</div>
+                            </div>
+                            <a href="{% url 'download_asset' asset.id %}" class="asset-download" data-asset-download="true">Download</a>
+                        </li>
+                        {% empty %}
+                        <li class="asset-empty">No files uploaded yet.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                <section class="asset-panel">
+                    <h4>Recent Downloaded ZIPs</h4>
+                    <ul class="asset-list" id="assetZipList">
+                        {% for asset in recent_archives %}
+                        <li class="asset-row">
+                            <div>
+                                <div class="asset-name">{{ asset.original_name }}</div>
+                                <div class="asset-meta">{{ asset.last_downloaded_at|localtime|date:"M d, h:i A" }}</div>
+                            </div>
+                            <a href="{% url 'download_asset' asset.id %}" class="asset-download" data-asset-download="true">Download</a>
+                        </li>
+                        {% empty %}
+                        <li class="asset-empty">No ZIP downloads yet.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="vaultPassModal">
+        <div class="modal-content">
+            <div class="modal-title">Vault Access</div>
+            <div class="modal-copy">Enter passcode to open Vault.</div>
+            <form id="vaultPassForm">
+                <input type="password" id="vaultPassInput" placeholder="Enter passcode" autocomplete="off">
+                <div class="error" id="vaultPassError"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="modal-btn primary">Open Vault</button>
+                    <button type="button" class="modal-btn" id="vaultPassCancelBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="modal" id="identityModal">
         <div class="modal-content">
             <div class="modal-title" id="identityTitle">Choose Your Name</div>
@@ -1209,6 +1833,8 @@
         <button type="button" data-menu-action="reply">Reply</button>
         <button type="button" data-menu-action="edit" id="editMessageOption">Edit</button>
     </div>
+
+    <div class="live-toast" id="liveToast"></div>
 
     {{ room_members|json_script:"roomMembersData" }}
     {{ current_member|default:''|json_script:"currentMemberData" }}
@@ -1259,12 +1885,37 @@
         const identityMembersInput = document.getElementById('identityMembersInput');
         const identityError = document.getElementById('identityError');
         const identityCancelBtn = document.getElementById('identityCancelBtn');
+        const helpMenuBtn = document.getElementById('helpMenuBtn');
+        const helpMenuPanel = document.getElementById('helpMenuPanel');
+        const helpVaultAction = document.getElementById('helpVaultAction');
+        const helpNotificationAction = document.getElementById('helpNotificationAction');
+        const assetModal = document.getElementById('assetModal');
+        const assetForm = document.getElementById('assetForm');
+        const assetFileInput = document.getElementById('assetFileInput');
+        const assetUploadBtn = document.getElementById('assetUploadBtn');
+        const assetError = document.getElementById('assetError');
+        const assetList = document.getElementById('assetList');
+        const assetZipList = document.getElementById('assetZipList');
+        const vaultPassModal = document.getElementById('vaultPassModal');
+        const vaultPassForm = document.getElementById('vaultPassForm');
+        const vaultPassInput = document.getElementById('vaultPassInput');
+        const vaultPassError = document.getElementById('vaultPassError');
+        const vaultPassCancelBtn = document.getElementById('vaultPassCancelBtn');
+        const liveToast = document.getElementById('liveToast');
         const messageList = document.querySelector('.messages');
         const roomMembers = JSON.parse(document.getElementById('roomMembersData').textContent);
         const currentMember = JSON.parse(document.getElementById('currentMemberData').textContent);
         const currentRoomCode = JSON.parse(document.getElementById('roomCodeData').textContent);
         const currentRoomName = JSON.parse(document.getElementById('roomNameData').textContent);
+        const csrfToken = '{{ csrf_token }}';
+        const notificationStorageKey = 'workspace_notifications_enabled';
+        const vaultPasscode = '2204';
+        let notificationsEnabled = localStorage.getItem(notificationStorageKey) === 'true';
         let selectedMessage = null;
+        let toastTimer = null;
+        let pollInFlight = false;
+        let latestMessageId = 0;
+        let pushRegistrationPromise = null;
         let pendingRoomEntry = {
             code: currentRoomCode,
             room_name: currentRoomName,
@@ -1275,6 +1926,9 @@
 
         function setMemberBadge(memberName) {
             senderNameInput.value = memberName || '';
+            refreshPushMemberIdentity().catch(() => {
+                // Silent retry through next notification sync.
+            });
         }
 
         function setComposerLocked(isLocked, placeholderText = defaultPlaceholder) {
@@ -1309,6 +1963,502 @@
                     success: false,
                     error: fallbackMessage,
                 };
+            }
+        }
+
+        function isLocalhostHost() {
+            return location.hostname === 'localhost' ||
+                location.hostname === '127.0.0.1' ||
+                location.hostname === '::1' ||
+                location.hostname === '[::1]';
+        }
+
+        function getPushSupportState() {
+            if (!('Notification' in window)) {
+                return {
+                    supported: false,
+                    message: 'This browser does not support notifications',
+                };
+            }
+
+            if (!('serviceWorker' in navigator)) {
+                return {
+                    supported: false,
+                    message: 'Service Worker is not available in this browser',
+                };
+            }
+
+            if (!('PushManager' in window)) {
+                return {
+                    supported: false,
+                    message: 'Push notifications are not supported in this browser',
+                };
+            }
+
+            if (!window.isSecureContext && !isLocalhostHost()) {
+                return {
+                    supported: false,
+                    message: 'Push needs HTTPS. Open this site with https:// URL',
+                };
+            }
+
+            return {
+                supported: true,
+                message: '',
+            };
+        }
+
+        function supportsPushNotifications() {
+            return getPushSupportState().supported;
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            const normalized = `${base64String}`.replace(/-/g, '+').replace(/_/g, '/');
+            const padding = '='.repeat((4 - (normalized.length % 4)) % 4);
+            const base64 = normalized + padding;
+            const rawData = atob(base64);
+            return Uint8Array.from(rawData, (char) => char.charCodeAt(0));
+        }
+
+        async function getServiceWorkerRegistration() {
+            if (!supportsPushNotifications()) {
+                return null;
+            }
+
+            if (!pushRegistrationPromise) {
+                pushRegistrationPromise = navigator.serviceWorker.register('/sw.js', {
+                    scope: '/',
+                }).catch(() => null);
+            }
+
+            return pushRegistrationPromise;
+        }
+
+        async function getCurrentPushSubscription() {
+            const registration = await getServiceWorkerRegistration();
+            if (!registration) {
+                return null;
+            }
+
+            return registration.pushManager.getSubscription();
+        }
+
+        async function postPushSubscriptionToServer(subscription) {
+            if (!subscription) {
+                return false;
+            }
+
+            const response = await fetch('/push-subscribe/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    room_code: currentRoomCode,
+                    member_name: senderNameInput.value || '',
+                    subscription: subscription.toJSON(),
+                }),
+            });
+
+            const data = await parseJsonResponse(response, 'Unable to save push subscription');
+            return Boolean(data.success);
+        }
+
+        async function requestPushPublicKey() {
+            const response = await fetch('/push-public-key/', {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            return parseJsonResponse(response, 'Push key unavailable');
+        }
+
+        async function ensurePushSubscription() {
+            if (!supportsPushNotifications()) {
+                return false;
+            }
+
+            const keyData = await requestPushPublicKey();
+            if (!keyData.success || !keyData.public_key) {
+                return false;
+            }
+
+            const registration = await getServiceWorkerRegistration();
+            if (!registration) {
+                return false;
+            }
+
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(keyData.public_key),
+                });
+            }
+
+            return postPushSubscriptionToServer(subscription);
+        }
+
+        async function removePushSubscription() {
+            const registration = await getServiceWorkerRegistration();
+            if (!registration) {
+                return false;
+            }
+
+            const subscription = await registration.pushManager.getSubscription();
+            const endpoint = subscription ? subscription.endpoint : '';
+
+            const response = await fetch('/push-unsubscribe/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ endpoint }),
+            });
+
+            await parseJsonResponse(response, 'Unable to remove push subscription');
+
+            if (subscription) {
+                await subscription.unsubscribe();
+            }
+
+            return true;
+        }
+
+        async function refreshPushMemberIdentity() {
+            if (!notificationsEnabled) {
+                return;
+            }
+
+            const subscription = await getCurrentPushSubscription();
+            if (!subscription) {
+                return;
+            }
+
+            await postPushSubscriptionToServer(subscription);
+        }
+
+        async function restorePushNotificationsIfEnabled() {
+            if (!notificationsEnabled) {
+                return;
+            }
+
+            const pushSupportState = getPushSupportState();
+            if (!pushSupportState.supported) {
+                setNotificationsEnabled(false);
+                showToast(pushSupportState.message || 'Push notifications are not supported here');
+                return;
+            }
+
+            if (Notification.permission !== 'granted') {
+                setNotificationsEnabled(false);
+                return;
+            }
+
+            const ready = await ensurePushSubscription();
+            if (!ready) {
+                setNotificationsEnabled(false);
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function formatBytes(sizeBytes) {
+            const size = Number(sizeBytes || 0);
+            if (size <= 0) {
+                return '0 B';
+            }
+
+            const units = ['B', 'KB', 'MB', 'GB'];
+            const unitIndex = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
+            const value = size / (1024 ** unitIndex);
+            return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+        }
+
+        function formatAssetTime(isoValue) {
+            if (!isoValue) {
+                return 'just now';
+            }
+
+            try {
+                return new Date(isoValue).toLocaleString([], {
+                    month: 'short',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                });
+            } catch (error) {
+                return 'recent';
+            }
+        }
+
+        function renderAssetList(target, items, emptyMessage, timeKey) {
+            if (!target) {
+                return;
+            }
+
+            if (!items || items.length === 0) {
+                target.innerHTML = `<li class="asset-empty">${emptyMessage}</li>`;
+                return;
+            }
+
+            target.innerHTML = items.map(item => {
+                const timeValue = item[timeKey] || item.uploaded_at;
+                const timeLabel = formatAssetTime(timeValue);
+                const sizeLabel = formatBytes(item.size_bytes);
+                return `
+                    <li class="asset-row">
+                        <div>
+                            <div class="asset-name">${escapeHtml(item.name)}</div>
+                            <div class="asset-meta">${timeLabel} - ${sizeLabel}</div>
+                        </div>
+                        <a href="${escapeHtml(item.download_url)}" class="asset-download" data-asset-download="true">Download</a>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        async function refreshAssetLists() {
+            try {
+                const response = await fetch('/assets/', {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await parseJsonResponse(response, 'Unable to load files right now.');
+
+                if (!data.success) {
+                    showInlineError(assetError, data.error || 'Unable to load files right now.');
+                    return;
+                }
+
+                assetError.classList.remove('show');
+                renderAssetList(assetList, data.assets, 'No files uploaded yet.', 'uploaded_at');
+                renderAssetList(assetZipList, data.recent_archives, 'No ZIP downloads yet.', 'last_downloaded_at');
+            } catch (error) {
+                showInlineError(assetError, 'Unable to load files right now.');
+            }
+        }
+
+        function showToast(message) {
+            if (!liveToast) {
+                return;
+            }
+
+            liveToast.textContent = message;
+            liveToast.classList.add('show');
+
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+            }
+
+            toastTimer = setTimeout(() => {
+                liveToast.classList.remove('show');
+            }, 2800);
+        }
+
+        function updateNotificationActionLabel() {
+            if (!helpNotificationAction) {
+                return;
+            }
+
+            helpNotificationAction.textContent = `Notifications: ${notificationsEnabled ? 'On' : 'Off'}`;
+        }
+
+        function setNotificationsEnabled(enabled) {
+            notificationsEnabled = Boolean(enabled);
+            localStorage.setItem(notificationStorageKey, notificationsEnabled ? 'true' : 'false');
+            updateNotificationActionLabel();
+        }
+
+        async function toggleNotifications() {
+            if (notificationsEnabled) {
+                await removePushSubscription().catch(() => {
+                    // Ignore local unsubscribe errors.
+                });
+                setNotificationsEnabled(false);
+                showToast('Notifications turned off');
+                return;
+            }
+
+            const pushSupportState = getPushSupportState();
+            if (!pushSupportState.supported) {
+                showToast(pushSupportState.message || 'Push notifications are not supported in this browser');
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                const subscribed = await ensurePushSubscription();
+                if (!subscribed) {
+                    showToast('Unable to enable push. Try reloading once.');
+                    return;
+                }
+                setNotificationsEnabled(true);
+                showToast('Notifications turned on');
+                return;
+            }
+
+            if (Notification.permission === 'denied') {
+                showToast('Notifications are blocked in browser settings');
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                const subscribed = await ensurePushSubscription();
+                if (!subscribed) {
+                    showToast('Unable to enable push. Try reloading once.');
+                    return;
+                }
+                setNotificationsEnabled(true);
+                showToast('Notifications turned on');
+            } else {
+                setNotificationsEnabled(false);
+                showToast('Notification permission was not granted');
+            }
+        }
+
+        function closeHelpMenu() {
+            helpMenuPanel.classList.remove('active');
+        }
+
+        function formatMessageTime(isoValue, edited) {
+            let output = '';
+            try {
+                output = new Date(isoValue).toLocaleTimeString([], {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true,
+                });
+            } catch (error) {
+                output = 'now';
+            }
+            return edited ? `${output} edited` : output;
+        }
+
+        function truncateText(text, limit = 120) {
+            const raw = String(text || '');
+            return raw.length > limit ? `${raw.slice(0, limit)}...` : raw;
+        }
+
+        function getLatestMessageId() {
+            return Array.from(document.querySelectorAll('.message[data-message-id]')).reduce((maxId, element) => {
+                const numericId = Number(element.dataset.messageId || 0);
+                return Number.isFinite(numericId) ? Math.max(maxId, numericId) : maxId;
+            }, 0);
+        }
+
+        function isChatNearBottom() {
+            if (!chatScroll) {
+                return true;
+            }
+            return (chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight) < 130;
+        }
+
+        function buildMessageMarkup(message) {
+            const ownClass = message.is_own_message ? 'own-message' : 'other-message';
+            const ownFlag = message.is_own_message ? 'true' : 'false';
+            const replyBlock = message.reply_to ? `
+                <div class="message-reply">
+                    <div class="message-reply-label">Reply to</div>
+                    <div class="message-reply-sender">${escapeHtml(message.reply_to.sender_label)}</div>
+                    <div class="message-reply-text">${escapeHtml(truncateText(message.reply_to.text, 120))}</div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="message ${ownClass}" data-message-id="${message.id}" data-is-own="${ownFlag}">
+                    <div class="message-header">
+                        <div class="message-sender">${escapeHtml(message.sender_label)}</div>
+                        <div class="message-time">${escapeHtml(formatMessageTime(message.created_at, message.edited))}</div>
+                    </div>
+                    ${replyBlock}
+                    <div class="message-text">${escapeHtml(message.text)}</div>
+                </div>
+            `;
+        }
+
+        function appendIncomingMessages(messages) {
+            if (!messages || messages.length === 0 || !messageList) {
+                return;
+            }
+
+            const nearBottom = isChatNearBottom();
+            const emptyState = messageList.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            messages.forEach(message => {
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = buildMessageMarkup(message).trim();
+                const element = wrapper.firstElementChild;
+                if (element) {
+                    messageList.appendChild(element);
+                }
+                latestMessageId = Math.max(latestMessageId, Number(message.id || 0));
+            });
+
+            setupMessageExpansions();
+
+            if (nearBottom) {
+                scrollChatToBottom();
+            }
+        }
+
+        function notifyIncomingMessages(messages) {
+            const incoming = (messages || []).filter(message => !message.is_own_message);
+            if (incoming.length === 0) {
+                return;
+            }
+
+            const latest = incoming[incoming.length - 1];
+            const preview = truncateText(latest.text, 80);
+            if (!document.hidden) {
+                showToast(`${latest.sender_label}: ${preview}`);
+            }
+        }
+
+        async function pollNewMessages() {
+            if (pollInFlight) {
+                return;
+            }
+
+            pollInFlight = true;
+            const memberParam = senderNameInput.value ? `&member=${encodeURIComponent(senderNameInput.value)}` : '';
+
+            try {
+                const response = await fetch(`/message-updates/?after_id=${latestMessageId}${memberParam}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await parseJsonResponse(response, 'Unable to sync messages right now.');
+
+                if (data.success) {
+                    if (Array.isArray(data.messages) && data.messages.length > 0) {
+                        appendIncomingMessages(data.messages);
+                        notifyIncomingMessages(data.messages);
+                    } else if (data.latest_id) {
+                        latestMessageId = Math.max(latestMessageId, Number(data.latest_id));
+                    }
+                }
+            } catch (error) {
+                // Silent retry on next cycle.
+            } finally {
+                pollInFlight = false;
             }
         }
 
@@ -1535,8 +2685,12 @@
             buildEmojiGrid();
             resizeInput();
             setupMessageExpansions();
+            latestMessageId = getLatestMessageId();
+            updateNotificationActionLabel();
             initializeIdentity();
+            restorePushNotificationsIfEnabled();
             scrollChatToBottom();
+            setInterval(pollNewMessages, 1700);
         });
 
         messageInput.addEventListener('keydown', (e) => {
@@ -1627,21 +2781,164 @@
             if (!e.target.closest('.emoji-wrap')) {
                 hideEmojiPanel();
             }
+
+            if (!e.target.closest('.menu-dropdown')) {
+                closeHelpMenu();
+            }
         });
 
         document.addEventListener('scroll', hideMessageMenu, true);
         window.addEventListener('resize', () => {
             hideMessageMenu();
             hideEmojiPanel();
+            closeHelpMenu();
         });
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 hideMessageMenu();
                 hideEmojiPanel();
                 clearComposerMode();
+                closeHelpMenu();
                 switchModal.classList.remove('active');
+                assetModal.classList.remove('active');
+                vaultPassModal.classList.remove('active');
             }
         });
+
+        function openAssetModal() {
+            assetModal.classList.add('active');
+            assetError.classList.remove('show');
+            refreshAssetLists();
+            setTimeout(() => {
+                assetFileInput.focus();
+            }, 80);
+        }
+
+        helpMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            helpMenuPanel.classList.toggle('active');
+        });
+
+        helpVaultAction.addEventListener('click', () => {
+            closeHelpMenu();
+            vaultPassInput.value = '';
+            vaultPassError.classList.remove('show');
+            vaultPassModal.classList.add('active');
+            setTimeout(() => {
+                vaultPassInput.focus();
+            }, 80);
+        });
+
+        vaultPassForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            vaultPassError.classList.remove('show');
+
+            if (vaultPassInput.value.trim() !== vaultPasscode) {
+                showInlineError(vaultPassError, 'Wrong passcode');
+                return;
+            }
+
+            vaultPassModal.classList.remove('active');
+            openAssetModal();
+        });
+
+        vaultPassCancelBtn.addEventListener('click', () => {
+            vaultPassModal.classList.remove('active');
+            vaultPassError.classList.remove('show');
+        });
+
+        vaultPassModal.addEventListener('click', (e) => {
+            if (e.target === vaultPassModal) {
+                vaultPassModal.classList.remove('active');
+                vaultPassError.classList.remove('show');
+            }
+        });
+
+        helpNotificationAction.addEventListener('click', async () => {
+            closeHelpMenu();
+            await toggleNotifications();
+        });
+
+        assetModal.addEventListener('click', (e) => {
+            if (e.target === assetModal) {
+                assetModal.classList.remove('active');
+                assetError.classList.remove('show');
+            }
+        });
+
+        assetForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            assetError.classList.remove('show');
+
+            if (!assetFileInput.files || assetFileInput.files.length === 0) {
+                showInlineError(assetError, 'Choose a file first');
+                return;
+            }
+
+            const formData = new FormData(assetForm);
+            formData.append('sender_name', senderNameInput.value || '');
+            assetUploadBtn.disabled = true;
+            assetUploadBtn.textContent = 'Uploading...';
+
+            try {
+                const response = await fetch('/upload-asset/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await parseJsonResponse(response, 'Upload failed. Try again in a moment.');
+                if (data.success) {
+                    assetFileInput.value = '';
+                    await refreshAssetLists();
+                } else {
+                    showInlineError(assetError, data.error || 'Upload failed');
+                }
+            } catch (error) {
+                showInlineError(assetError, 'Upload failed. Check your connection and try again.');
+            } finally {
+                assetUploadBtn.disabled = false;
+                assetUploadBtn.textContent = 'Upload';
+            }
+        });
+
+        function queueAssetRefreshAfterDownload(container) {
+            if (!container) {
+                return;
+            }
+
+            container.addEventListener('click', (e) => {
+                const downloadLink = e.target.closest('[data-asset-download]');
+                if (!downloadLink) {
+                    return;
+                }
+
+                setTimeout(() => {
+                    refreshAssetLists();
+                }, 900);
+            });
+        }
+
+        queueAssetRefreshAfterDownload(assetList);
+        queueAssetRefreshAfterDownload(assetZipList);
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                pollNewMessages();
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (!event.data || event.data.type !== 'workspace_push') {
+                    return;
+                }
+
+                pollNewMessages();
+            });
+        }
 
         switchBtn.addEventListener('click', () => {
             switchModal.classList.add('active');
